@@ -684,7 +684,7 @@ for (const lang of ["fr", "en"] as const) {
     .sort((a, b) => a.order - b.order);
 
   test.describe(`all ${own.length} case studies in ${lang}`, () => {
-    test("there are twelve", () => expect(own).toHaveLength(12));
+    test("there are thirteen", () => expect(own).toHaveLength(13));
 
     for (const [i, d] of own.entries()) {
       const path = lang === "fr" ? `/projets/${d.slug}` : `/en/projects/${d.slug}`;
