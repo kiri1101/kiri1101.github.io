@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>agent-sandbox - the sandbox check and the proxy log</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .as { --from: #0c1016; --to: #3b4a5c; }
+  .as .term .titlebar .path { margin-left: 22px; font-size: 15px; color: #9aa3ab; }
+  .as .term .body { background: #0f1317; color: #e3e8ee; padding: 24px 28px; font-family: Consolas, "Cascadia Mono", monospace; line-height: 1.5; white-space: pre; }
+  .as .term .cmd i { font-style: normal; color: #7dd3fc; }
+  .as .term .ok { color: #4ade80; }
+  .as .term .bad { color: #f87171; }
+  .as .term .dim { color: #8b96a3; }
+</style>
+</head>
+<body>
+
+<section class="shot cover as" data-shot="cover">
+  <div class="orbits"><i style="width:1500px;height:520px"></i><i style="width:1100px;height:380px"></i></div>
+  <div class="window dark-chrome term" style="left:70px;top:120px;width:900px;height:560px">
+    <div class="titlebar"><i></i><i></i><i></i><span class="path">agent</span></div>
+    <div class="body" style="font-size:21px"><div class="cmd"><i>$</i> bash /sandbox/bin/sandbox-check.sh</div><div><span class="ok">PASS</span>  not root (uid 1000)</div><div><span class="ok">PASS</span>  no default route</div><div><span class="ok">PASS</span>  no effective capabilities</div><div><span class="ok">PASS</span>  external DNS does not resolve from the agent</div><div><span class="ok">PASS</span>  direct HTTPS to the internet blocked</div><div><span class="ok">PASS</span>  direct HTTPS to an allowlisted host blocked</div><div><span class="ok">PASS</span>  the host machine blocked</div><div><span class="ok">PASS</span>  proxy: unlisted host blocked</div><div><span class="ok">PASS</span>  proxy: IP literal blocked</div><div><span class="ok">PASS</span>  proxy: plain HTTP blocked</div><div><span class="ok">PASS</span>  proxy: api.anthropic.com reachable</div><div class="dim">...</div><div class="ok">sandbox-check: ok</div></div>
+  </div>
+  <div class="window dark-chrome term" style="left:560px;top:720px;width:970px;height:340px">
+    <div class="titlebar"><i></i><i></i><i></i><span class="path">docker compose logs proxy</span></div>
+    <div class="body" style="font-size:19px"><div><span class="bad">TCP_DENIED/403</span> CONNECT example.com:443</div><div><span class="bad">TCP_DENIED/403</span> CONNECT 1.1.1.1:443</div><div><span class="bad">TCP_DENIED/403</span> GET http://example.com/</div><div><span class="bad">TCP_DENIED/403</span> CONNECT crates.io:443</div><div><span class="bad">TCP_DENIED/403</span> CONNECT gist.github.com:443</div><div><span class="ok">TCP_TUNNEL/200</span> CONNECT api.anthropic.com:443</div><div><span class="ok">TCP_TUNNEL/200</span> CONNECT registry.npmjs.org:443</div><div><span class="ok">TCP_TUNNEL/200</span> CONNECT github.com:443</div></div>
+  </div>
+</section>
+
+<section class="shot portrait as" data-shot="cover-phone" data-reframe="cover" data-frame="800,590,1.09"></section>
+
+<section class="shot as" data-shot="section-1">
+  <div class="orbits"><i style="width:1500px;height:520px"></i><i style="width:1100px;height:380px"></i></div>
+  <div class="window dark-chrome term" style="left:110px;top:250px;width:1380px;height:420px">
+    <div class="titlebar"><i></i><i></i><i></i><span class="path">a container with normal internet access</span></div>
+    <div class="body" style="font-size:23px"><div class="cmd"><i>$</i> bash /sandbox/bin/sandbox-check.sh</div><div><span class="bad">FAIL</span>  a default route exists (the agent must sit only on an internal network)</div><div><span class="bad">FAIL</span>  direct HTTPS to the internet is reachable but must be blocked</div><div><span class="bad">FAIL</span>  direct HTTPS to an allowlisted host is reachable but must be blocked</div><div><span class="bad">FAIL</span>  proxy: api.anthropic.com must be reachable</div><div class="dim">...</div><div class="cmd"><i>$</i> echo $?</div><div class="bad">1</div></div>
+  </div>
+</section>
+
+<script src="kit.js"></script>
+</body>
+</html>

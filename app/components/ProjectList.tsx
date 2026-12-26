@@ -29,7 +29,7 @@ export function ProjectList({ projects, open, current, onPick }: Props) {
     onPick(index);
   };
   return (
-    <div className={`list${open ? " on" : ""}`} id="list">
+    <div className={`list${open ? " on" : ""}`} id="list" tabIndex={-1}>
       <h2 className="sr-only">{u.hud.allProjects}</h2>
       <ol id="project-list">
         {projects.map((p, i) => (

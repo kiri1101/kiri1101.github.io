@@ -33,7 +33,7 @@ for (const size of [
     test("every title scrolls into view and is the topmost thing at its centre; the first is clear of the switch", async ({ page }) => {
       await openList(page);
       const links = page.locator("#project-list a");
-      await expect(links).toHaveCount(11);
+      await expect(links).toHaveCount(13);
       for (let i = 0; i < 9; i++) {
         const link = links.nth(i);
         await link.scrollIntoViewIfNeeded();
@@ -63,7 +63,7 @@ test.describe("the closed list", () => {
     await page.goto("/en");
     const list = page.locator("#list");
     await expect(list).not.toHaveClass(/\bon\b/);
-    await expect(list.getByRole("link")).toHaveCount(11);
+    await expect(list.getByRole("link")).toHaveCount(13);
     await expect(list.getByRole("link").first()).toHaveAttribute("tabindex", "-1");
 
     // Tab through the page: focus never lands in the closed list.
@@ -79,6 +79,22 @@ test.describe("the closed list", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/en\/projects\/[a-z0-9-]+$/);
     await page.goto("/en"); // the scene check in afterEach reads the home page
+  });
+
+  test("on a short viewport, where it overflows, it is still not a tab stop", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 640 });
+    await page.goto("/en");
+    const list = page.locator("#list");
+    await expect(list).not.toHaveClass(/\bon\b/);
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+    const inList: boolean[] = [];
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press("Tab");
+      inList.push(await page.evaluate(() => !!document.activeElement?.closest("#list")));
+    }
+    expect(inList).not.toContain(true);
+    expect(inList.length).toBe(25);
   });
 
   test("open, its links are tab stops and a click stays on the page", async ({ page }) => {
