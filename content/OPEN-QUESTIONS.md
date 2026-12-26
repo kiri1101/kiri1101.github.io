@@ -17,7 +17,7 @@ The whole write-up is mine, from the Orbit spec and the measured results in the 
 
 ## B. Fields Orbit has and the source lacks
 
-1. **Availability** (Orbit’s "Availability" fact): not in the source, so it is not shown. Add one if you want it.
+1. **Availability** (Orbit’s "Availability" fact): RESOLVED (owner, 2026-12-26): "Open to relocating abroad" / « Ouvert à une expatriation », also in the hero sub-line.
 2. **Booking link** (Orbit’s "Book a 20-minute call"): the source has none. The slot now links to WhatsApp instead. Do you have a calendar link?
 3. **Reply-time promise and newsletter line**: removed from the live copy (no source). Suggestions if you want them back: “I reply within two working days”, “No newsletters, ever.” Success note now only says “I’ll reply by email.”
 4. **Discipline** (the small line "Public sector · 2023" on cards and case studies): the source has only a sector. I use the sector’s first part (before the "·") as the discipline and the whole sector as the category. Change if you want another wording.
@@ -37,7 +37,7 @@ The whole write-up is mine, from the Orbit spec and the measured results in the 
 
 - The monogram on the orb and the About portrait is "JT" (first two initials of "Jordan Tukum Folem").
 - "Years of experience" is computed from the earliest role (2020, FORAMA and HYDRAC), so it reads 6 years in 2026, while the old site’s card says "5+". Which do you prefer?
-- RESOLVED (owner, 2026-11-02): the hero sub-line is “Full Stack Developer. Based in Douala, Cameroon.” / « Développeur Full Stack. Basé à Douala, Cameroun. », with no employer or seniority, so it never needs updating when the job changes.
+- RESOLVED (owner, 2026-11-02): the hero sub-line is “Full Stack Developer. Based in Douala, Cameroon.” / « Développeur Full Stack. Basé à Douala, Cameroun. », with no employer or seniority, so it never needs updating when the job changes. Updated by the owner on 2026-12-26: it now adds "open to relocating abroad" / « ouvert à une expatriation ».
 - The contact placeholders (“Que construisez-vous, et où êtes-vous bloqué ?”, “Votre nom”, “vous@entreprise.com”) and the lead (“Parlez-moi du problème…”) are Orbit’s form copy, translated; confirm.
 - The “5+” years card now shows the computed value (“6+” in 2026); the “10” sectors card is the length of the sector list. Keep “5+” instead?
 - The hero pills are the first three sectors and a "+".

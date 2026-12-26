@@ -4,7 +4,7 @@ title: "Self-service kiosks"
 year: 2023
 discipline: "Transport"
 category: "Transport · Self-service kiosks"
-summary: "CAMRAIL ticketing on interactive kiosks in Douala and Yaoundé stations, then a multi-service kiosk for an intercity bus operator: thermal printer, QR reader and ID-document scanner."
+summary: "CAMRAIL ticketing on interactive kiosks in Douala and Yaoundé stations, then TTS, a multi-service kiosk for an intercity bus operator: thermal printer, QR reader and ID-document scanner."
 role: "Lead developer"
 timeline: "2023 — present"
 team: "CAMRAIL and an intercity bus operator · delivered at ADWA SARL"
@@ -54,10 +54,10 @@ Buying a train or bus ticket usually means queuing at a counter. Self-service ki
 
 CAMRAIL ticketing: a web ticket-sales application deployed on interactive kiosks in Douala and Yaoundé stations.
 
-Multi-service kiosk: sole developer of the kiosk client (Tauri 2 + Nuxt 4) and of the façade API (Nuxt / Nitro) that connects it to the operator’s ERP.
+TTS, the multi-service kiosk: sole developer of the kiosk client (Tauri 2 + Nuxt 4) and of the façade API (Nuxt / Nitro) that connects it to the operator’s ERP.
 
 Peripheral control: thermal printer, QR-code reader, passport and ID-document scanner.
 
 ## The result
 
-CAMRAIL ticketing running on kiosks in Douala and Yaoundé stations; the multi-service kiosk is being prepared for a two-kiosk pilot on the Douala–Yaoundé route.
+CAMRAIL ticketing running on kiosks in Douala and Yaoundé stations; TTS, the multi-service kiosk, is in production.

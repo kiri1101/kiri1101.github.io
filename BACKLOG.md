@@ -53,6 +53,13 @@ Jordan Tukum's portfolio, built on Orbit. Live at https://jordan-tukum.pages.dev
   - Evidence: flaky in runs 42336896275 and 42366191241 (2026-11-07), 51921874716 and 51926513234 (2026-12-26). Each time
     an `expect(received).toBe(expected)` failed first and the retry passed. The cause is not known yet.
 
+- **B3, medium, flaky tests (recorded 2026-12-26, open):** on Node 26, CI's WebKit tests fail or need a retry, mostly a
+  different test each time (`tests/e2e/case-study.spec.ts:123`, `:287`, `:341`, and the credit tests in
+  `tests/e2e/choreography.spec.ts:629`, `:644`, `:651`).
+  - Evidence: 3 of 3 Node 26 runs (51922557514 attempts 1 and 2, 51935903995), and none of the Node 24 runs compared.
+  - Visitors: 26 deployed files were byte-identical between a Node 24 and a Node 26 build.
+  - Suspect, not confirmed: the test server, `scripts/serve-compressed.mjs`, which runs on Node in CI.
+
 ## Optional, whenever the owner wants
 
 - Answer the remaining items in `content/OPEN-QUESTIONS.md`.
