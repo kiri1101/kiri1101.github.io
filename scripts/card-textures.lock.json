@@ -1,4 +1,9 @@
 {
+  "agent-sandbox": {
+    "cover": "4746da34a711a9f91a08d344a86a1eb567a50772ec8ac2243f6533bccb0190b5",
+    "avif": "e834a5f00e1243fc8f74fa8515e33dc0d7b0436dd6dffea3083c7218bec37da7",
+    "webp": "f2ed392b87ca16e8feef1fe40ed9b18208930aac103f39d20923083834160ae0"
+  },
   "bornes-libre-service": {
     "cover": "19997713ba48cc936c751b3dca42df80476e2937dc96dd582dca9e5617781cc1",
     "avif": "0aa1f2ee40c58159388be3f46240d9f37f46ef3441e9ed1eb986cd2267635cca",
