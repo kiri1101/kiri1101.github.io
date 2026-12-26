@@ -27,7 +27,7 @@ Project `jordan-tukum`, Git-integrated; `main` deploys to https://jordan-tukum.p
 **Dashboard settings** (Workers & Pages > jordan-tukum > Settings):
 
 - Framework preset: none. Build command: `npm run build`. Build output directory: `build/client`. Root directory: empty.
-- Node 24: `.node-version` pins it (the CI uses Node 24; Vite 8 needs Node 20.19+).
+- Node 26 (the current LTS): `.node-version` pins it, and the CI uses Node 26 too.
 - `wrangler.jsonc` is the source of truth for the project's configuration, so the plain variable `CONTACT_TO` (`jtukum@outlook.com`, which must be the Resend account's own address) lives there under `vars`, not in the dashboard.
 - Secrets (encrypted, Production and Preview), set in the dashboard or with `npx wrangler pages secret put <NAME> --project-name jordan-tukum`: `RESEND_API_KEY` (Resend API key) and `TURNSTILE_SECRET` (secret of the Turnstile widget for `jordan-tukum.pages.dev`). They never go in the repo.
 - Turnstile site key: public by design, so it is committed as `TURNSTILE_SITE_KEY` in `app/lib/turnstile-key.ts`. Any build on Pages (`CF_PAGES=1`), or with `REQUIRE_TURNSTILE_KEY=1`, bakes it in; a `VITE_TURNSTILE_SITE_KEY` variable overrides it. Such a build fails with a clear message if the key is missing or is Cloudflare's always-pass test key. Dev, tests and local builds use the test key. No dashboard variable is needed.
