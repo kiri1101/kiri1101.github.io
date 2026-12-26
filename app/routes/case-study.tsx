@@ -12,7 +12,7 @@ import { afterFirstRender } from "~/lib/first-render";
 import { loadProjects } from "~/lib/projects";
 import type { Route } from "./+types/case-study";
 
-// Runs at build time only: every /projets/<slug> and /en/projects/<slug> is prerendered (react-router.config.ts), so the content tooling never
+// Runs at build time only: every /projects/<slug> and /fr/projets/<slug> is prerendered (react-router.config.ts), so the content tooling never
 // reaches the browser. An unknown slug is a 404, which the static host answers with the 404 page.
 export async function loader({ params, request }: Route.LoaderArgs) {
   const locale = localeOfPath(new URL(request.url).pathname);

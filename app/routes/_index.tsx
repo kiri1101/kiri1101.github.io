@@ -25,7 +25,7 @@ import { siteIn } from "~/site.config";
 import type { Route } from "./+types/_index";
 
 // Runs at build time only (prerender with ssr:false), so the markdown parsers never reach the client bundle.
-// The page serves two languages (routes.ts mounts it at / and at /en): the path says which.
+// The page serves two languages (routes.ts mounts it at / and at /fr): the path says which.
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = localeOfPath(new URL(request.url).pathname);
   const projects = loadProjects(locale);

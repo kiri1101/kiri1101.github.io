@@ -47,7 +47,7 @@ const threeOnMainThread = (page: Page) => page.evaluate(() => "__THREE__" in win
  * through to the closing sections, with no console errors and none of the `requested` 3D code downloaded.
  */
 async function expectStillPage(page: Page, errors: string[], requested: string[]) {
-  await page.goto("/en");
+  await page.goto("/");
   await sceneState(page, "off");
   await expect(page.locator("#scene")).toHaveAttribute("data-tier", "2");
   await expect(page.locator("#orb-poster")).toBeVisible();
@@ -139,7 +139,7 @@ test.describe("where the scene renders", () => {
     test.skip(!(await canRenderInWorker(page)), NO_WORKER_GL_REASON);
     const errors = consoleErrors(page);
     const worker = page.waitForEvent("worker", { predicate: (w) => WORKER_SCRIPT.test(w.url()), ...SETTLE });
-    await page.goto("/en");
+    await page.goto("/");
     await worker;
     await live(page);
     await expect.poll(() => canvasInk(page), SETTLE).toBeGreaterThan(0.01);
@@ -152,7 +152,7 @@ test.describe("where the scene renders", () => {
     const errors = consoleErrors(page);
     const workers: Worker[] = [];
     page.on("worker", (w) => workers.push(w));
-    await page.goto("/en");
+    await page.goto("/");
     await live(page);
     await expect.poll(() => canvasInk(page), SETTLE).toBeGreaterThan(0.01);
     expect(await threeOnMainThread(page)).toBe(true);
@@ -169,7 +169,7 @@ test.describe("where the scene renders", () => {
       refused++;
       return route.fulfill({ status: 404, body: "" });
     });
-    await page.goto("/en");
+    await page.goto("/");
     await live(page);
     expect(refused).toBe(1);
     await expect.poll(() => canvasInk(page), SETTLE).toBeGreaterThan(0.01);
@@ -190,7 +190,7 @@ test.describe("where the scene renders", () => {
     });
     const errors = consoleErrors(page);
     const started = page.waitForEvent("worker", { predicate: (w) => WORKER_SCRIPT.test(w.url()), ...SETTLE });
-    await page.goto("/en");
+    await page.goto("/");
     await started;
     await live(page);
     await expect.poll(() => canvasInk(page), SETTLE).toBeGreaterThan(0.01);
@@ -240,7 +240,7 @@ test.describe("the monogram's face in the worker (Ruling R27)", () => {
     const errors = consoleErrors(page);
     const posts = await spyOnPosts(page);
     const worker = page.waitForEvent("worker", { predicate: (w) => WORKER_SCRIPT.test(w.url()), ...SETTLE });
-    await page.goto("/en");
+    await page.goto("/");
     await live(page);
     const loaded = await (await worker).evaluate(() =>
       [...(self as unknown as { fonts: Iterable<FontFace> }).fonts].some((f) => f.family.replace(/"/g, "") === "Inter Tight" && f.status === "loaded"),
@@ -262,7 +262,7 @@ test.describe("the monogram's face in the worker (Ruling R27)", () => {
       delete scope.prototype.fonts;
       delete (self as unknown as { fonts?: unknown }).fonts;
     });
-    await page.goto("/en");
+    await page.goto("/");
     await live(page);
     const init = (await posts()).find((m) => m.type === "init");
     expect(init?.glyphs).toEqual({ width: 640, height: 300 });
@@ -334,7 +334,7 @@ test.describe("adaptive quality", () => {
       await slowSceneFrames(page, mode, 30);
       const tiers = await recordTiers(page);
       const errors = consoleErrors(page);
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       // Out of the hero at once, so start-up ends there and tier 1 is the floor (Ruling R29).
       await scrollToP(page, 1);
@@ -371,7 +371,7 @@ test.describe("adaptive quality", () => {
       else await mainThreadOnly(page);
       const tiers = await recordTiers(page);
       const errors = consoleErrors(page);
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await expect(page.locator("#scene")).toHaveAttribute("data-tier", "2", { timeout: 90_000 });
       expect(await tiers()).toEqual(["0", "1", "2"]); // one tier at a time
@@ -395,7 +395,7 @@ test.describe("adaptive quality", () => {
     await page.addInitScript(slowFrames, 30);
     const errors = consoleErrors(page);
     const worker = page.waitForEvent("worker", { predicate: (w) => WORKER_SCRIPT.test(w.url()), ...SETTLE });
-    await page.goto("/en");
+    await page.goto("/");
     await worker;
     await live(page);
     await scrollToP(page, 1); // out of the hero: tier 1 is the floor

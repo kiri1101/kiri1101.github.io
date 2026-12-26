@@ -1,10 +1,10 @@
 /**
- * Locales and URLs. French is the default and lives at the root; English lives under /en. The locale of a page is
+ * Locales and URLs. English is the default and lives at the root; French lives under /fr. The locale of a page is
  * read from its path alone, so the build, the router and the browser always agree on it.
  */
 export const LOCALES = ["fr", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "fr";
+export const DEFAULT_LOCALE: Locale = "en";
 
 /** A value written in both languages. */
 export type Localized<T> = { fr: T; en: T };
@@ -14,18 +14,16 @@ export const otherLocale = (l: Locale): Locale => (l === "fr" ? "en" : "fr");
 /** The `og:locale` value of each language. */
 export const OG_LOCALE: Record<Locale, string> = { fr: "fr_FR", en: "en_US" };
 
-/** `/en`, `/en/…`, and the data file the router fetches for the English home page (`/en.data`). */
+/** `/fr`, `/fr/…`, and the data file the router fetches for the French home page (`/fr.data`). */
 export function localeOfPath(pathname: string): Locale {
-  return /^\/en(?:$|[/.])/.test(pathname) ? "en" : "fr";
+  return /^\/fr(?:$|[/.])/.test(pathname) ? "fr" : "en";
 }
 
-export const homePath = (l: Locale): string => (l === "en" ? "/en" : "/");
+export const homePath = (l: Locale): string => (l === "fr" ? "/fr" : "/");
 export const projectPath = (l: Locale, slug: string): string =>
-  l === "en" ? `/en/projects/${slug}` : `/projets/${slug}`;
-/** The English 404 page (a prerendered route, so the build can write `en/404.html`). The French one is the root 404.html. */
-export const EN_NOT_FOUND_PATH = "/en/404";
+  l === "fr" ? `/fr/projets/${slug}` : `/projects/${slug}`;
 
-const PROJECT = /^\/(?:en\/projects|projets)\/([^/]+)$/;
+const PROJECT = /^\/(?:projects|fr\/projets)\/([^/]+)$/;
 
 /** The same page in `target`: a case study maps to the same project, anything else to that language's home. */
 export function pathInLocale(pathname: string, target: Locale): string {

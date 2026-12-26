@@ -11,8 +11,8 @@ import { monogramOf } from "~/site.config";
 /** How long the home prefetch may wait for an idle moment. */
 const PREFETCH_IDLE_TIMEOUT_MS = 2000;
 /** The home route in React Router's manifest, and its loader data as the prerendered build serves it. */
-const HOME_ROUTE_ID = { fr: "routes/_index", en: "routes/_index.en" } as const;
-const HOME_DATA = { fr: "/_.data", en: "/en.data" } as const;
+const HOME_ROUTE_ID = { en: "routes/_index", fr: "routes/_index.fr" } as const;
+const HOME_DATA = { en: "/_.data", fr: "/fr.data" } as const;
 
 /** True once the page has been idle (or PREFETCH_IDLE_TIMEOUT_MS has passed) since it rendered. */
 function useIdle(): boolean {

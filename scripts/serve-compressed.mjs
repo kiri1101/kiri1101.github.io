@@ -11,9 +11,10 @@
 // - The build's `_headers` file (public/_headers) applies on top, as Cloudflare applies it: its headers replace the
 //   defaults of the same name (the fingerprinted /assets/* are cached for a year; `/*` carries the security headers).
 //   Like `_redirects`, it is not served.
+// - The build's `_redirects` file (public/_redirects) is applied before anything else, with `:name` placeholders.
 // - Routing is Cloudflare Pages': `/x` serves `x.html` with a 200 (the build emits flat `<path>.html` pages), `/x/` and
 //   `/x.html` redirect (308) to `/x`, `/dir/` serves `dir/index.html`, and `/` serves `index.html`. Unknown paths get
-//   the nearest `404.html` (`/en/x` gets `en/404.html`, other paths the root one) with a 404 status; the `_headers` rules apply to it as to any response (Pages does the same).
+//   the nearest `404.html` (`/fr/x` gets `fr/404.html`, other paths the root one) with a 404 status; the `_headers` rules apply to it as to any response (Pages does the same).
 // `--encoding` caps what is offered: `gzip` never sends brotli, `identity` sends nothing compressed.
 // `--dir` serves another build (relative to the project root), e.g. an older one for a before/after comparison.
 // `--h2` serves HTTP/2 over TLS, as Cloudflare does, with a throwaway self-signed certificate made by openssl
@@ -121,8 +122,8 @@ function route(pathname) {
 }
 
 /**
- * The 404 page for a path: the nearest `404.html` up the path, as Cloudflare Pages picks it (`/en/nope` gets
- * `en/404.html`, a path outside /en the root `404.html`). Null when the build has none.
+ * The 404 page for a path: the nearest `404.html` up the path, as Cloudflare Pages picks it (`/fr/nope` gets
+ * `fr/404.html`, a path outside /fr the root `404.html`). Null when the build has none.
  */
 function notFoundFor(pathname) {
   const parts = pathname.split("/").filter(Boolean);
@@ -161,6 +162,26 @@ function headerRules(file) {
   }
   return rules;
 }
+/** The rules of a `_redirects` file: `from to status` per line, where `:name` stands for one path segment. */
+function redirectRules(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#")).map((line) => {
+    const [from, to, status, ...rest] = line.split(/\s+/);
+    if (!to || !/^30[1278]$/.test(status ?? "") || rest.length > 0 || from.includes("*")) {
+      throw new Error(`serve-compressed: unsupported _redirects line "${line}"`);
+    }
+    const pattern = from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/:(\w+)/g, "(?<$1>[^/]+)");
+    return { pattern: new RegExp(`^${pattern}$`), to, status: Number(status) };
+  });
+}
+const redirects = redirectRules(join(root, "_redirects"));
+function redirectFor(pathname) {
+  for (const { pattern, to, status } of redirects) {
+    const match = pattern.exec(pathname);
+    if (match) return { status, location: to.replace(/:(\w+)/g, (_, name) => match.groups[name]) };
+  }
+  return null;
+}
 const customHeaders = headerRules(join(root, "_headers"));
 /** The `_headers` headers for a request path; a later rule wins over an earlier one. */
 const headersFor = (pathname) =>
@@ -193,6 +214,12 @@ function selfSigned() {
 
 const handler = (req, res) => {
   const { pathname, search } = new URL(req.url ?? "/", "http://localhost");
+  const moved = redirectFor(pathname);
+  if (moved) {
+    res.writeHead(moved.status, { location: moved.location + search, "cache-control": "no-store" });
+    res.end();
+    return;
+  }
   const routed = route(pathname);
   if (routed === undefined) {
     res.writeHead(400, { "content-type": "text/plain; charset=utf-8", ...PAGES_HEADERS });

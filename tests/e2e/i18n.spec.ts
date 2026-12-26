@@ -14,8 +14,8 @@ const slugs = mdFiles("fr").map((f) => String(matter(readFileSync(join(contentDi
 type Lang = "fr" | "en";
 const OTHER: Record<Lang, Lang> = { fr: "en", en: "fr" };
 const OG: Record<Lang, string> = { fr: "fr_FR", en: "en_US" };
-const home = (l: Lang) => (l === "fr" ? "/" : "/en");
-const project = (l: Lang, slug: string) => (l === "fr" ? `/projets/${slug}` : `/en/projects/${slug}`);
+const home = (l: Lang) => (l === "fr" ? "/fr" : "/");
+const project = (l: Lang, slug: string) => (l === "fr" ? `/fr/projets/${slug}` : `/projects/${slug}`);
 
 const pages = (l: Lang) => [home(l), ...slugs.map((s) => project(l, s))];
 const counterpart = (path: string, l: Lang) =>
@@ -42,7 +42,7 @@ test.describe("every route, in both languages", () => {
         expect(alternates).toEqual({
           fr: ORIGIN + (lang === "fr" ? path : counterpart(path, lang)),
           en: ORIGIN + (lang === "en" ? path : counterpart(path, lang)),
-          "x-default": ORIGIN + (lang === "fr" ? path : counterpart(path, lang)),
+          "x-default": ORIGIN + (lang === "en" ? path : counterpart(path, lang)),
         });
 
         expect(html).toContain(`<meta property="og:locale" content="${OG[lang]}"/>`);
@@ -88,10 +88,10 @@ test.describe("the language switch", () => {
 
 test.describe("404 pages", () => {
   const cases: { lang: Lang; path: string }[] = [
-    { lang: "fr", path: "/pas-une-page" },
-    { lang: "fr", path: "/projets/does-not-exist" },
-    { lang: "en", path: "/en/nope" },
-    { lang: "en", path: "/en/projects/does-not-exist" },
+    { lang: "fr", path: "/fr/pas-une-page" },
+    { lang: "fr", path: "/fr/projets/does-not-exist" },
+    { lang: "en", path: "/nope" },
+    { lang: "en", path: "/projects/does-not-exist" },
   ];
   for (const { lang, path } of cases) {
     test(`${path} is the ${lang} 404 page, with a 404 status`, async ({ page }) => {
@@ -152,7 +152,7 @@ test.describe("no chrome string from the other language", () => {
   const cases = (lang: Lang) => [
     { name: "home", path: home(lang) },
     { name: "case study", path: project(lang, slugs[0]) },
-    { name: "404", path: lang === "fr" ? "/pas-une-page" : "/en/nope" },
+    { name: "404", path: lang === "fr" ? "/fr/pas-une-page" : "/nope" },
   ];
   for (const lang of ["fr", "en"] as const) {
     for (const { name, path } of cases(lang)) {

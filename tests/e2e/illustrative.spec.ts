@@ -5,8 +5,8 @@ const ILLUSTRATIVE = ["ministere-fonction-publique", "conformite-bancaire", "tv-
 const NOT = ["services-publics", "bornes-libre-service", "equip4safety", "orbit-portfolio", "create-nuxt-primevue", "github-profile-cards", "agent-sandbox", "kurla"];
 
 const LOCALES = [
-  { path: (slug: string) => `/projets/${slug}`, label: "Maquette illustrative", alt: /^Maquette illustrative/ },
-  { path: (slug: string) => `/en/projects/${slug}`, label: "Illustrative mock-up", alt: /^Illustrative mock-up/ },
+  { path: (slug: string) => `/fr/projets/${slug}`, label: "Maquette illustrative", alt: /^Maquette illustrative/ },
+  { path: (slug: string) => `/projects/${slug}`, label: "Illustrative mock-up", alt: /^Illustrative mock-up/ },
 ];
 
 for (const l of LOCALES) {

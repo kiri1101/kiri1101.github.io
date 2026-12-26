@@ -84,7 +84,7 @@ const accentOf = (d: Data, file: string): Project["accent"] => {
   return { from: str(a, "from", file), to: str(a, "to", file) };
 };
 
-/** Lower-case words joined by single hyphens: the slug is the URL (/projets/<slug>, /en/projects/<slug>) and the file name. */
+/** Lower-case words joined by single hyphens: the slug is the URL (/projects/<slug>, /fr/projets/<slug>) and the file name. */
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The most outcome figures a case study shows: the header row has room for three. */

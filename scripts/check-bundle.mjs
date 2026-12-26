@@ -6,7 +6,7 @@
 // The 3D chunk must exist and be reached only lazily: through a dynamic import() or a worker's script (and what
 // those load in turn). A worker's own script must not contain three.js either: it checks the hardware first.
 // three.js is recognised by its code, not by file names, so hashed names cannot cause false alarms.
-// Every case-study page (projets/<slug>.html, en/projects/<slug>.html) is checked as a first route too: the same budget, and no three.js or
+// Every case-study page (projects/<slug>.html, fr/projets/<slug>.html) is checked as a first route too: the same budget, and no three.js or
 // scene host code at all.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix, relative, sep } from "node:path";
@@ -156,12 +156,12 @@ for (const worker of workers) {
 }
 
 // ---------- the case-study pages ----------
-// Each case-study page (/projets/<slug>, /en/projects/<slug>) is a first route too: the same budget, and neither three.js nor the scene host (the code
+// Each case-study page (/projects/<slug>, /fr/projets/<slug>) is a first route too: the same budget, and neither three.js nor the scene host (the code
 // that starts the scene worker or hands it a canvas), which belong to the home page alone.
 const SCENE_HOST_SIGNATURE = /transferControlToOffscreen|\bnew\s+Worker\s*\(/;
 // Pages are emitted flat (react-router.config.ts, flattenPageFolders): <path>.html, not <path>/index.html.
-// The home pages (index.html, and en.html, which is the same page in English) and the script-free 404 pages are not.
-const NOT_CASE_PAGES = new Set(["index.html", "en.html", "404.html", "en/404.html", "__spa-fallback.html"]);
+// The home pages (index.html, and fr.html, which is the same page in French) and the script-free 404 pages are not.
+const NOT_CASE_PAGES = new Set(["index.html", "fr.html", "404.html", "fr/404.html", "__spa-fallback.html"]);
 const casePages = readdirSync(clientDir, { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile() && d.name.endsWith(".html"))
   .map((d) => relative(clientDir, join(d.parentPath, d.name)).split(sep).join("/"))
@@ -184,14 +184,14 @@ console.log(
   `Case-study pages: ${casePages.length}, largest initial JS ${largest.toFixed(1)} KB gzip, no three.js or scene host allowed`,
 );
 
-// The English home page (en.html) is the home page again: it carries the scene host, so it is held to the same budget as
+// The French home page (fr.html) is the home page again: it carries the scene host, so it is held to the same budget as
 // index.html (checked above), not to the case-study rule.
 {
-  const english = staticClosure(entryRoots(read("en.html")));
-  const kb = [...english].reduce((sum, file) => sum + gzipKb(file), 0);
-  if (english.size === 0) failures.push("en.html: no module scripts found");
-  if (kb * 1024 > LIMIT_BYTES) failures.push(`en.html: first-route JavaScript exceeds the budget (${kb.toFixed(1)} KB)`);
-  console.log(`English home (en.html): initial JS ${kb.toFixed(1)} KB gzip`);
+  const french = staticClosure(entryRoots(read("fr.html")));
+  const kb = [...french].reduce((sum, file) => sum + gzipKb(file), 0);
+  if (french.size === 0) failures.push("fr.html: no module scripts found");
+  if (kb * 1024 > LIMIT_BYTES) failures.push(`fr.html: first-route JavaScript exceeds the budget (${kb.toFixed(1)} KB)`);
+  console.log(`French home (fr.html): initial JS ${kb.toFixed(1)} KB gzip`);
 }
 
 if (failures.length > 0) {

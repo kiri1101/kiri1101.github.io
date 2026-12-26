@@ -82,7 +82,7 @@ test.describe("with software WebGL allowed", () => {
     page,
   }) => {
     const errors = consoleErrors(page);
-    await page.goto("/en");
+    await page.goto("/");
     const capable = await canDrawScene(page);
     await sceneState(page, capable ? "live" : "off");
     await expect(page.locator("#orb-poster")).toHaveCSS("visibility", capable ? "hidden" : "visible");
@@ -100,7 +100,7 @@ test.describe("with software WebGL allowed", () => {
 
     test("draws the orb at the top and the galaxy at P = 4.9, with no console errors", async ({ page }) => {
       const errors = consoleErrors(page);
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await expect.poll(() => canvasInk(page), SETTLE).toBeGreaterThan(0.01);
       // The measure sees only the canvas: with it hidden too, nothing is lit.
@@ -132,7 +132,7 @@ test.describe("with software WebGL allowed", () => {
           .map((r) => ({ url: r.name, start: performance.timeOrigin + r.startTime }));
       const images = async () =>
         (await Promise.all([page.evaluate(pick), ...page.workers().map((w) => w.evaluate(pick))])).flat();
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await expect.poll(async () => (await images()).length, SETTLE).toBeGreaterThanOrEqual(COUNT);
       const liveAt = await page.evaluate(() => (window as unknown as { __liveAt: number }).__liveAt);
@@ -144,7 +144,7 @@ test.describe("with software WebGL allowed", () => {
 
     test("the glow and the black hole centre on the orb the scene draws (Ruling R5)", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       const centres = () => page.evaluate(holeGeometry);
 
@@ -216,7 +216,7 @@ test.describe("with software WebGL allowed", () => {
         // The pointer at the centre: no parallax (Firefox moves the scene's pointer with a synthetic mouse event after
         // a scroll, from wherever the mouse is), so the core stays put through the fade-in.
         await page.mouse.move(720, 450);
-        await page.goto("/en");
+        await page.goto("/");
         await scrollToP(page, 2.9);
         // Settled: the window's size (it grows with P) the same over five page frames in a row; the smoothed P only
         // stops changing once it snaps to the target. (Frames, not time: software WebGL can make them slow.)
@@ -258,7 +258,7 @@ test.describe("with software WebGL allowed", () => {
 
     test("while the black hole opens, the scene draws only inside it", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await scrollToP(page, 2.7);
       // Settled when the window's radius is the one P = 2.7 gives (rpx + half the 1.5 px edge).
@@ -275,7 +275,7 @@ test.describe("with software WebGL allowed", () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       const measure = async () => ({
         bufferMatches: await bufferMatchesBox(page),
@@ -328,7 +328,7 @@ test.describe("with software WebGL allowed", () => {
         };
       });
       await page.setViewportSize({ width: 1000, height: 700 });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       const bufferWidth = () => page.locator("#scene").evaluate((c: HTMLCanvasElement) => c.width);
       const setRatio = (r: number) => page.evaluate((x) => (window as unknown as { __setRatio: (r: number) => void }).__setRatio(x), r);
@@ -343,7 +343,7 @@ test.describe("with software WebGL allowed", () => {
 
     test("resizing 1440×900 to 900×1440 at P = 4.9 keeps the focused title and a sharp canvas", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await scrollToP(page, GALAXY_P);
       const title = page.locator("#title");
@@ -387,7 +387,7 @@ test.describe("with software WebGL allowed", () => {
         tried.push(route.request().url().split(".").pop()!);
         return route.fulfill({ status: 404, body: "" });
       });
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       await expect.poll(() => tried.sort().join(","), SETTLE).toBe("avif,webp"); // AVIF, then the WebP sibling
       await scrollToP(page, scrollForProject(4));
@@ -415,7 +415,7 @@ test.describe("with software WebGL allowed", () => {
             aborted++;
             return route.abort();
           });
-          await page.goto("/en");
+          await page.goto("/");
           await sceneState(page, "off");
           expect(aborted).toBe(1); // the chunk really was requested, so a renamed chunk fails loudly
           await expect(page.locator("#orb-poster")).toHaveCSS("visibility", "visible");
@@ -432,7 +432,7 @@ test.describe("with software WebGL allowed", () => {
           page.on("request", (r) => {
             if (SCENE_CHUNK.test(r.url())) chunkRequests.push(r.url());
           });
-          await page.goto("/en");
+          await page.goto("/");
           await sceneState(page, "off");
           await expect(page.locator("#scene")).toHaveAttribute("data-tier", "2", SETTLE);
           await expect(page.locator("#orb-poster")).toHaveCSS("visibility", "visible");
@@ -451,7 +451,7 @@ test.describe("with software WebGL allowed", () => {
         }) => {
           const errors = consoleErrors(page);
           const context = await contextSwitch(page, mode);
-          await page.goto("/en");
+          await page.goto("/");
           await live(page);
           await context.lose();
           await sceneState(page, "off");
@@ -475,7 +475,7 @@ test.describe("with software WebGL allowed", () => {
             predicate: (m) => m.text().includes("3D scene is unavailable"),
             ...SETTLE,
           });
-          await page.goto("/en");
+          await page.goto("/");
           await sceneState(page, "off");
           await buildEnded;
           // A scene that came up on the dead context would mark itself live on its next frame; give it a few.
@@ -621,7 +621,7 @@ test("without the test switch, software WebGL gets no scene and no 3D download (
   page.on("request", (r) => {
     if (SCENE_CHUNK.test(r.url())) chunkRequests.push(r.url());
   });
-  await page.goto("/en");
+  await page.goto("/");
   await sceneState(page, "off");
   await expect(page.locator("#scene")).toHaveAttribute("data-tier", "2", SETTLE);
   await expect(page.locator("#orb-poster")).toHaveCSS("visibility", "visible");

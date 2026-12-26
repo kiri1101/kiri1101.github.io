@@ -94,7 +94,7 @@ try {
         };
       });
       const page = await context.newPage();
-      await page.goto(`${base}/en/projects/${opts.from}`, { waitUntil: "networkidle" });
+      await page.goto(`${base}/projects/${opts.from}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.bringToFront();
       await page.waitForTimeout(800);

@@ -19,7 +19,7 @@ async function scrollToP(page: Page, P: number) {
 const visibility = (page: Page, id: string) => expect(page.locator(`#${id}`));
 
 test("at the top the later layers are hidden", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   for (const id of ["transit", "hud", "space", "horizon"]) {
     await visibility(page, id).toHaveCSS("visibility", "hidden");
   }
@@ -30,7 +30,7 @@ test("at the top the later layers are hidden", async ({ page }) => {
 test("without the 3D scene, the black hole opens as a round window onto space, centred on the poster, with no CSS mask", async ({
   page,
 }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, 2.7);
   const read = () =>
     page.evaluate(() => {
@@ -79,14 +79,14 @@ test("without the 3D scene, the black hole opens as a round window onto space, c
 });
 
 test("the track is trackLength viewport heights tall", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   const unit = await unitOf(page);
   const track = await page.locator("#track").evaluate((el) => el.getBoundingClientRect().height);
   expect(track).toBeCloseTo(trackLength(COUNT) * unit, 0);
 });
 
 test("on the last project the hero and transit are gone and the HUD is up", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(COUNT - 1));
   await visibility(page, "transit").toHaveCSS("visibility", "hidden");
   await visibility(page, "hero").toHaveCSS("visibility", "hidden");
@@ -99,14 +99,14 @@ test("on the last project the hero and transit are gone and the HUD is up", asyn
 
 test("the Work link lands on the first project", async ({ page, isMobile }) => {
   test.skip(isMobile, "the header shows only the contact link on small screens");
-  await page.goto("/en");
+  await page.goto("/");
   await page.getByRole("link", { name: "Work", exact: true }).click();
   await expect(page.locator("#idx")).toHaveText(idx(1));
   await visibility(page, "hud").toHaveCSS("visibility", "visible");
 });
 
 test("choosing a title in the list closes it and flies to that project", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(0));
   await expect(page.locator("#toggle")).toHaveClass(/\bon\b/);
   await page.getByRole("button", { name: "list" }).click();
@@ -132,7 +132,7 @@ async function focusListButton(page: Page) {
 test("keyboard only: switch, list, titles with a focus ring, fly", async ({ page, browserName }) => {
   // Safari does not Tab to links unless the user enables it, so there the titles are focused directly.
   const tabsToLinks = browserName !== "webkit";
-  await page.goto("/en");
+  await page.goto("/");
   if (tabsToLinks) {
     await scrollToP(page, scrollForProject(0));
     await expect(page.locator("#toggle")).toHaveClass(/\bon\b/);
@@ -167,7 +167,7 @@ test("keyboard only: switch, list, titles with a focus ring, fly", async ({ page
 });
 
 test("Space activates the toggle", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await focusListButton(page);
   await page.keyboard.press("Space");
   await expect(page.locator("#list")).toHaveClass(/\bon\b/);
@@ -178,7 +178,7 @@ test("Space activates the toggle", async ({ page }) => {
 });
 
 test("Escape closes the list and returns focus to the switch", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(3));
   await page.getByRole("button", { name: "list" }).click();
   await expect(page.locator("#list")).toHaveClass(/\bon\b/);
@@ -234,7 +234,7 @@ async function watchForList(page: Page): Promise<() => Promise<string[]>> {
 test.describe("the scroll probe is for tests only", () => {
   /** Into the gallery, and a few frames after the scroll loop has drawn it there. */
   async function intoTheGallery(page: Page) {
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(0));
     await expect(page.locator("#hud")).toHaveCSS("visibility", "visible", { timeout: 15_000 });
     await frames(page, 3);
@@ -264,7 +264,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
     const list = page.locator("#list");
     const spiral = spiralSwitch(page);
     await scrollProbe(page); // the watcher logs the eased P
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(COUNT - 1));
     await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, settle);
     await expect(page.locator("#idx")).toHaveText(idx(COUNT));
@@ -288,7 +288,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
   }) => {
     const toggle = page.locator("#toggle");
     const list = page.locator("#list");
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(0));
     await expect(toggle).toHaveClass(/\bon\b/, settle);
     await page.getByRole("button", { name: "list" }).click();
@@ -314,7 +314,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
   test("a choice made while the switch fades out is ignored: no list outside the gallery", async ({ page }) => {
     const toggle = page.locator("#toggle");
     const list = page.locator("#list");
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(0));
     await expect(toggle).toHaveClass(/\bon\b/, settle);
     await scrollToP(page, 4.2);
@@ -352,7 +352,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
     // The list is an overlay that does not trap focus, and the outro is the next content on the page.
     const list = page.locator("#list");
     const cta = page.locator("#outro .cta");
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(0));
     await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, settle);
     await page.getByRole("button", { name: "list" }).click();
@@ -390,7 +390,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
         await scrollToP(page, scrollForProject(5));
         await expect(toggle).toHaveClass(/\bon\b/, settle);
       };
-      await page.goto("/en");
+      await page.goto("/");
       await scrollToP(page, scrollForProject(5));
       await expect(toggle).toHaveClass(/\bon\b/, settle);
       await expect(list).toHaveClass(/\bon\b/, settle);
@@ -420,7 +420,7 @@ test.describe("the list view opens only when chosen, and closes with the view sw
 });
 
 test("past the gallery its controls are gone and about and contact are on top", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(COUNT - 1));
   await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, { timeout: 15_000 });
   await scrollToP(page, trackLength(COUNT) + 0.2);
@@ -435,7 +435,7 @@ test("past the gallery its controls are gone and about and contact are on top", 
 });
 
 test("resizing keeps the focused project", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(7));
   await expect(page.locator("#idx")).toHaveText(idx(8));
   const size = page.viewportSize()!;
@@ -454,7 +454,7 @@ test("a list opened by hand closes once the page scrolls on past the gallery", a
   // Playwright's Windows WebKit draws this page at 2–7 fps (measured, before and after the 3D scene) and the
   // smoothed scroll needs several frames per screen, so the flights start from the last project and get time.
   const settle = { timeout: 15_000 };
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(COUNT - 1));
   await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, settle);
   await page.getByRole("button", { name: "list" }).click();
@@ -606,7 +606,7 @@ const LATE_FROM = trackLength(COUNT) - 1.6;
 async function creditEverywhere(page: Page) {
   test.setTimeout(240_000); // Windows WebKit draws this page at 2–7 fps; each step waits for the eased P
   await scrollProbe(page);
-  await page.goto("/en");
+  await page.goto("/");
   await page.waitForFunction(() => typeof window.__orbitP === "number", null, { timeout: 15_000 });
   const early = await checkCreditFrom(page, 2.4, 4.6);
   const late = await checkCreditFrom(page, LATE_FROM, trackLength(COUNT));
@@ -660,7 +660,7 @@ test.describe("the deep-field credit stays above the list overlay", () => {
   const CREDIT = "Background: Webb's First Deep Field · NASA, ESA, CSA, STScI";
 
   test("in spiral view and after switching to the list", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/");
     await scrollToP(page, scrollForProject(0));
     await expect(page.locator("#toggle")).toHaveClass(/\bon\b/);
     await expect(page.locator("#hud")).toHaveCSS("visibility", "visible");
@@ -685,7 +685,7 @@ test.describe("the deep-field credit stays above the list overlay", () => {
       await page.addInitScript(() => {
         window.__orbitSceneTest = undefined;
       });
-      await page.goto("/en");
+      await page.goto("/");
       await scrollToP(page, scrollForProject(0));
       await expect(page.locator("#list")).toHaveClass(/\bon\b/);
       await expect.poll(async () => (await visibleCredit(page))?.onTop).toBe(true);

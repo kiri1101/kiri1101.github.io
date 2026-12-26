@@ -25,11 +25,11 @@ async function lowerModulePreloads(clientDir: string): Promise<void> {
 }
 
 /**
- * Emits every prerendered page as a flat `<path>.html` file (`projets/x/index.html` becomes `projets/x.html`), except the home
+ * Emits every prerendered page as a flat `<path>.html` file (`projects/x/index.html` becomes `projects/x.html`), except the home
  * page. Cloudflare Pages serves `<path>.html` at `/<path>` with a 200 and redirects `/<path>/` to it, but it serves
  * `<path>/index.html` at `/<path>/` and redirects `/<path>` to the slash form with a 308. Every URL the site links to
  * and puts in its canonical tags is slashless, so only the flat form answers them without a redirect. Generic: any
- * route the build prerenders is flattened, whatever its path (`/en`, `/en/projects/x`, `/projets/x`).
+ * route the build prerenders is flattened, whatever its path (`/fr`, `/fr/projets/x`, `/projects/x`).
  */
 async function flattenPageFolders(clientDir: string): Promise<void> {
   const folders: string[] = [];
@@ -38,16 +38,16 @@ async function flattenPageFolders(clientDir: string): Promise<void> {
   }
   for (const folder of folders) {
     await rename(join(folder, "index.html"), `${folder}.html`);
-    await rmdir(folder).catch(() => {}); // stays when it also holds other files, as /en does with /en/projects/*
+    await rmdir(folder).catch(() => {}); // stays when it also holds other files, as /fr does with /fr/projets/*, and /projects/x with its images
   }
 }
 
 /**
  * The 404 pages, which static hosts serve with a 404 status for any path they have no file for (Cloudflare:
  * `not_found_handling: "404-page"`, which takes the nearest `404.html` up the path). Two of them:
- * - `404.html`, French, for every path outside /en: the SPA fallback, whose HTML is the 404 page (root.tsx,
+ * - `404.html`, English, for every path outside /fr: the SPA fallback, whose HTML is the 404 page (root.tsx,
  *   HydrateFallback);
- * - `en/404.html`, English, for /en/*: the prerendered `/en/404` route.
+ * - `fr/404.html`, French, for /fr/*: the prerendered `/fr/404` route.
  * Both are written without their scripts: a page that only links home needs none, and the router started on an
  * unknown path would look for data no build wrote. Inside the app, a link to an unknown project gets the same page
  * from the router. Each is checked to really be the 404 page of its language (heading, noindex, `lang`).
@@ -56,8 +56,8 @@ async function writeNotFoundPages(clientDir: string): Promise<void> {
   const strip = (html: string) =>
     html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<link rel="modulepreload"[^>]*>/g, "");
   const pages = [
-    { source: "__spa-fallback.html", target: "404.html", lang: "fr" as const },
-    { source: join("en", "404", "index.html"), target: join("en", "404.html"), lang: "en" as const },
+    { source: "__spa-fallback.html", target: "404.html", lang: "en" as const },
+    { source: join("fr", "404", "index.html"), target: join("fr", "404.html"), lang: "fr" as const },
   ];
   for (const { source, target, lang } of pages) {
     const html = strip(await readFile(join(clientDir, source), "utf8"));
@@ -72,7 +72,7 @@ async function writeNotFoundPages(clientDir: string): Promise<void> {
     }
     await writeFile(join(clientDir, target), html);
   }
-  await rm(join(clientDir, "en", "404"), { recursive: true, force: true }); // the route's folder; en/404.html replaces it
+  await rm(join(clientDir, "fr", "404"), { recursive: true, force: true }); // the route's folder; fr/404.html replaces it
 }
 
 /** `sitemap.xml` (every page in both languages) and `robots.txt` pointing at it, written from the same project list. */
@@ -99,7 +99,7 @@ function checkProjectImages(clientDir: string): void {
 
 export default {
   ssr: false,
-  // The static routes (/, /en and the English 404 page), and both languages' case study for each project in content/projects.
+  // The static routes (/, /fr and the French 404 page), and both languages' case study for each project in content/projects.
   async prerender({ getStaticPaths }) {
     return [
       ...getStaticPaths(),

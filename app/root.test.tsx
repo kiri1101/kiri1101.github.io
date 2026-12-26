@@ -12,15 +12,16 @@ const page = (path: string) => {
 
 // M1: the generic error page is the 404 page's style (cream on night) with a way back, not unstyled template markup.
 test("a generic error renders in the 404 style with a way back, in the page's language", () => {
-  const en = page("/en/projects/x");
+  const en = page("/projects/x");
   expect(en).toContain('class="cs cs-404"');
   expect(en).toContain("Something went wrong");
   expect(en).toContain('aria-label="Back to orbit"');
-  expect(en).toContain('href="/en"');
+  expect(en).toContain('href="/"');
   expect(en).not.toMatch(/\b(pt-16|container|mx-auto)\b/);
 
-  const fr = page("/projets/x");
+  const fr = page("/fr/projets/x");
   expect(fr).toContain("Une erreur est survenue");
   expect(fr).toContain("Retour à l’orbite");
+  expect(fr).toContain('href="/fr"');
   expect(fr).not.toContain("Something went wrong");
 });

@@ -74,14 +74,14 @@ async function focusProject(page: Page, i: number): Promise<number> {
 
 test.describe("case-study pages", () => {
   for (const [i, p] of projects.entries()) {
-    test(`/en/projects/${p.slug} is a prerendered page: 200, its title as h1, its metadata`, async ({ page, baseURL }) => {
-      const res = await page.goto(`/en/projects/${p.slug}`);
+    test(`/projects/${p.slug} is a prerendered page: 200, its title as h1, its metadata`, async ({ page, baseURL }) => {
+      const res = await page.goto(`/projects/${p.slug}`);
       expect(res?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("h1")).toHaveText(p.title);
       await expect(page).toHaveTitle(`${p.title} — ${OWNER}`);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", p.summary);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/en/projects/${p.slug}$`));
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/projects/${p.slug}$`));
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         "content",
         new RegExp(`/projects/${p.slug}/og\\.jpg$`),
@@ -93,7 +93,7 @@ test.describe("case-study pages", () => {
 
   test("every image has a width, a height and a non-empty alt", async ({ page }) => {
     for (const p of projects) {
-      await page.goto(`/en/projects/${p.slug}`);
+      await page.goto(`/projects/${p.slug}`);
       const imgs = page.locator("img");
       expect(await imgs.count(), p.slug).toBeGreaterThanOrEqual(2);
       for (const img of await imgs.all()) {
@@ -111,7 +111,7 @@ test.describe("case-study pages", () => {
   });
 
   test("the hero image loads first; gallery images below it wait (lazy, sized)", async ({ page }) => {
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     const hero = page.locator("img").first();
     await expect(hero).toHaveAttribute("fetchpriority", "high");
     await expect(hero).not.toHaveAttribute("loading", "lazy");
@@ -123,17 +123,17 @@ test.describe("case-study pages", () => {
   test('"Next in orbit" links to the following project and wraps from the last to the first', async ({ page }) => {
     for (const [i, p] of projects.entries()) {
       const next = projects[(i + 1) % projects.length];
-      await page.goto(`/en/projects/${p.slug}`);
+      await page.goto(`/projects/${p.slug}`);
       const link = page.getByRole("link", { name: /Next in orbit/ });
-      await expect(link, p.slug).toHaveAttribute("href", `/en/projects/${next.slug}`);
+      await expect(link, p.slug).toHaveAttribute("href", `/projects/${next.slug}`);
       await expect(link).toContainText(next.title);
     }
   });
 
   test('"Next in orbit" opens the first project from the last one', async ({ page }) => {
-    await page.goto(`/en/projects/${projects.at(-1)!.slug}`);
+    await page.goto(`/projects/${projects.at(-1)!.slug}`);
     await page.getByRole("link", { name: /Next in orbit/ }).click();
-    await expect(page).toHaveURL(new RegExp(`/en/projects/${projects[0].slug}$`));
+    await expect(page).toHaveURL(new RegExp(`/projects/${projects[0].slug}$`));
     await expect(page.locator("h1")).toHaveText(projects[0].title);
     await expect(page).toHaveTitle(`${projects[0].title} — ${OWNER}`);
   });
@@ -142,7 +142,7 @@ test.describe("case-study pages", () => {
     const scripts: string[] = [];
     page.on("request", (r) => scripts.push(r.url()));
     const errors = consoleErrors(page);
-    await page.goto("/en/projects/services-publics", { waitUntil: "networkidle" });
+    await page.goto("/projects/services-publics", { waitUntil: "networkidle" });
     await expect(page.locator("canvas")).toHaveCount(0);
     expect(scripts.filter((u) => /\/assets\/scene/.test(u))).toEqual([]);
     expect(page.workers()).toHaveLength(0);
@@ -157,10 +157,10 @@ test.describe("case-study pages", () => {
     await sceneOff(page);
     const requests: string[] = [];
     page.on("request", (r) => requests.push(new URL(r.url()).pathname));
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     const ahead = [
       /^\/assets\/_index-[\w-]+\.js$/,
-      /^\/en\.data$/,
+      /^\/_\.data$/,
       /^\/assets\/instrument-serif-[\w-]+\.woff2$/,
       /^\/orb-poster\.avif$/,
     ];
@@ -182,14 +182,14 @@ test.describe("case-study pages", () => {
   });
 
   test("no serious axe violations", async ({ page }) => {
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     const { violations } = await new AxeBuilder({ page }).analyze();
     const blocking = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 
   test("the facts, figures and captions are real HTML", async ({ page }) => {
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     for (const text of ["Lead developer", "2023 — present", "Ministry of Finance — Directorate General of Budget · delivered at ADWA SARL", "Laravel, Vue 3, Inertia (SSR), Laravel Echo, Docker"]) {
       await expect(page.getByText(text, { exact: true })).toBeAttached();
     }
@@ -201,41 +201,41 @@ test.describe("case-study pages", () => {
     test.use({ javaScriptEnabled: false });
 
     test("the page is in the static HTML, images included", async ({ page }) => {
-      await page.goto("/en/projects/bornes-libre-service");
+      await page.goto("/projects/bornes-libre-service");
       await expect(page.locator("h1")).toHaveText("Self-service kiosks");
       expect(await page.locator("img").count()).toBe(2);
-      await expect(page.getByRole("link", { name: /Next in orbit/ })).toHaveAttribute("href", "/en/projects/ministere-fonction-publique");
+      await expect(page.getByRole("link", { name: /Next in orbit/ })).toHaveAttribute("href", "/projects/ministere-fonction-publique");
     });
   });
 });
 
 test.describe("404", () => {
-  test("/en/projects/does-not-exist is a 404 page", async ({ page }) => {
-    const errors = consoleErrors(page, /\/en\/projects\/does-not-exist/);
-    const res = await page.goto("/en/projects/does-not-exist");
+  test("/projects/does-not-exist is a 404 page", async ({ page }) => {
+    const errors = consoleErrors(page, /\/projects\/does-not-exist/);
+    const res = await page.goto("/projects/does-not-exist");
     expect(res?.status()).toBe(404);
     await expect(page.locator("h1")).toHaveText("Page not found");
     await expect(page).toHaveTitle(`Page not found — ${OWNER}`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-    await expect(page.getByRole("link", { name: "Back to orbit" })).toHaveAttribute("href", "/en");
+    await expect(page.getByRole("link", { name: "Back to orbit" })).toHaveAttribute("href", "/");
     expect(errors).toEqual([]);
   });
 
   test("inside the app, a link to a project that does not exist shows the same page", async ({ page }) => {
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     // No link on the site points at a project that does not exist, so nothing a visitor can click gets there. The
     // test asks React Router's own router (window.__reactRouterDataRouter) for the same client-side navigation a stale
     // link would make. The router exists once the app has started (slower engines get there after the load event).
     type WithRouter = { __reactRouterDataRouter?: { navigate(to: string): Promise<void> } };
     await page.waitForFunction(() => !!(window as unknown as WithRouter).__reactRouterDataRouter);
-    await page.evaluate(() => (window as unknown as WithRouter).__reactRouterDataRouter!.navigate("/en/projects/does-not-exist"));
+    await page.evaluate(() => (window as unknown as WithRouter).__reactRouterDataRouter!.navigate("/projects/does-not-exist"));
     await expect(page.locator("h1")).toHaveText("Page not found");
     await expect(page).toHaveTitle(`Page not found — ${OWNER}`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
   });
 
   test("an unknown path anywhere is the same 404 page", async ({ page }) => {
-    const res = await page.goto("/en/nothing/here");
+    const res = await page.goto("/nothing/here");
     expect(res?.status()).toBe(404);
     await expect(page.locator("h1")).toHaveText("Page not found");
   });
@@ -244,7 +244,7 @@ test.describe("404", () => {
     test.use({ javaScriptEnabled: false });
 
     test("the 404 page is static HTML", async ({ page }) => {
-      const res = await page.goto("/en/projects/does-not-exist");
+      const res = await page.goto("/projects/does-not-exist");
       expect(res?.status()).toBe(404);
       await expect(page.locator("h1")).toHaveText("Page not found");
     });
@@ -255,11 +255,11 @@ test.describe("home ⇄ case study", () => {
   test.beforeEach(({ page }) => sceneOff(page));
 
   test('"Back to orbit" lands on that project in the galaxy, with nothing else left on screen', async ({ page }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     const back = page.getByRole("link", { name: "Back to orbit" });
-    await expect(back).toHaveAttribute("href", "/en#bornes-libre-service");
+    await expect(back).toHaveAttribute("href", "/#bornes-libre-service");
     await back.click();
-    await expect(page).toHaveURL(/\/en#bornes-libre-service$/);
+    await expect(page).toHaveURL(/\/#bornes-libre-service$/);
     await expect(page.locator("#hud")).toHaveCSS("visibility", "visible");
     await expect(page.locator("#title")).toHaveText("Self-service kiosks");
     await expect(page.locator("#idx")).toHaveText(`02 / ${pad(projects.length)}`);
@@ -270,7 +270,7 @@ test.describe("home ⇄ case study", () => {
   test('from the keyboard, "Back to orbit" leaves focus on the project\'s title in the HUD; a page load does not move it', async ({
     page,
   }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).focus();
     await page.keyboard.press("Enter");
     const title = page.locator("#title");
@@ -279,7 +279,7 @@ test.describe("home ⇄ case study", () => {
     await expect(title).toHaveAttribute("tabindex", "-1");
     // A shared link to the same place, a new page load: the browser's own focus (the page), nothing moved.
     await page.goto("about:blank");
-    await page.goto("/en#bornes-libre-service");
+    await page.goto("/#bornes-libre-service");
     await expect(title).toHaveText("Self-service kiosks");
     await expect(page.locator("#hud")).toHaveCSS("visibility", "visible");
     await page.waitForTimeout(300);
@@ -289,7 +289,7 @@ test.describe("home ⇄ case study", () => {
   test('the list marks the project "Back to orbit" came to, until the visitor picks another; it does not come back', async ({
     page,
   }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).click();
     await expect(page.locator("#title")).toHaveText("Self-service kiosks");
     await page.getByRole("button", { name: "list", exact: true }).click();
@@ -306,7 +306,7 @@ test.describe("home ⇄ case study", () => {
   });
 
   test("a deep link to a project opens the galaxy on it", async ({ page }) => {
-    await page.goto("/en#conformite-bancaire");
+    await page.goto("/#conformite-bancaire");
     await expect(page.locator("#title")).toHaveText("Banking compliance");
     await expect(page.locator("#idx")).toHaveText(`04 / ${pad(projects.length)}`);
   });
@@ -317,16 +317,16 @@ test.describe("home ⇄ case study", () => {
     test("home → case study → back restores the home scroll position and the HUD shows the same project", async ({
       page,
     }) => {
-      await page.goto("/en");
+      await page.goto("/");
       // Setup check: the page really has no View Transitions, so the router navigates plainly.
       expect(await page.evaluate(() => typeof document.startViewTransition)).toBe("undefined");
       const y = await focusProject(page, 4);
       await page.locator("#hud-link").click();
-      await expect(page).toHaveURL(new RegExp(`/en/projects/${projects[4].slug}$`));
+      await expect(page).toHaveURL(new RegExp(`/projects/${projects[4].slug}$`));
       await expect(page.locator("h1")).toHaveText(projects[4].title);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await page.goBack();
-      await expect(page).toHaveURL(/\/en$/);
+      await expect(page).toHaveURL(/\/$/);
       await expect(page.locator("#title")).toHaveText(projects[4].title);
       await expect(page.locator("#idx")).toHaveText(`05 / ${pad(projects.length)}`);
       expect(Math.abs((await page.evaluate(() => window.scrollY)) - y)).toBeLessThanOrEqual(2);
@@ -341,7 +341,7 @@ test.describe("home ⇄ case study", () => {
     });
 
     test("home → case study → back cross-fades, then restores the scroll position and the project", async ({ page }) => {
-      await page.goto("/en");
+      await page.goto("/");
       const y = await focusProject(page, 4);
       await page.locator("#hud-link").click();
       await expect(page.locator("h1")).toHaveText(projects[4].title);
@@ -356,7 +356,7 @@ test.describe("home ⇄ case study", () => {
 
     test("with reduced motion the navigation does not cross-fade", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto("/en/projects/services-publics");
+      await page.goto("/projects/services-publics");
       await page.getByRole("link", { name: /Next in orbit/ }).click();
       await expect(page.locator("h1")).toHaveText("Self-service kiosks");
       // Either no transition was started, or it ran without animating anything.
@@ -410,7 +410,7 @@ test.describe("the 3D scene across navigation (Chromium)", () => {
       await countContexts(page);
       const errors = consoleErrors(page);
       const firstWorker = mode === "worker" ? sceneWorker(page) : null;
-      await page.goto("/en");
+      await page.goto("/");
       await live(page);
       const worker = await firstWorker;
       const workerClosed = worker ? new Promise<void>((resolve) => worker.on("close", () => resolve())) : null;
@@ -453,11 +453,11 @@ test.describe("the 3D scene across navigation (Chromium)", () => {
       await held;
       await route.continue();
     });
-    await page.goto("/en");
+    await page.goto("/");
     await chunkRequested;
     // Leave home by a client-side navigation (the router's own, as the HUD link would, without scrolling to it).
     type WithRouter = { __reactRouterDataRouter: { navigate(to: string): Promise<void> } };
-    await page.evaluate(() => (window as unknown as WithRouter).__reactRouterDataRouter.navigate("/en/projects/services-publics"));
+    await page.evaluate(() => (window as unknown as WithRouter).__reactRouterDataRouter.navigate("/projects/services-publics"));
     await expect(page.locator("h1")).toHaveText(projects[0].title);
     const chunkLoaded = page.waitForResponse(SCENE_CHUNK);
     release();
@@ -500,7 +500,7 @@ test.describe("the 3D scene across navigation (Chromium)", () => {
           }
           if (!left) {
             left = true;
-            setTimeout(() => void w.__reactRouterDataRouter.navigate("/en/projects/services-publics"), 0);
+            setTimeout(() => void w.__reactRouterDataRouter.navigate("/projects/services-publics"), 0);
           }
         }
         return ctx;
@@ -511,7 +511,7 @@ test.describe("the 3D scene across navigation (Chromium)", () => {
     page.on("console", (m) => {
       if (m.type() === "warning") warnings.push(m.text());
     });
-    await page.goto("/en");
+    await page.goto("/");
     await expect(page.locator("h1")).toHaveText(projects[0].title, SETTLE);
     // Long enough for the rest of the build to have run (or given up) on software WebGL.
     await page.waitForTimeout(4000);
@@ -553,7 +553,7 @@ test.describe("the 3D scene across navigation (Chromium)", () => {
           if (w.__drawingAt === undefined && (state === "ramp" || state === "live")) w.__drawingAt = performance.now();
         }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-scene"] });
       });
-      await page.goto("/en/projects/ministere-fonction-publique");
+      await page.goto("/projects/ministere-fonction-publique");
       await page.getByRole("link", { name: "Back to orbit" }).click();
       await live(page);
       const t = await page.evaluate((worker) => {
@@ -575,7 +575,7 @@ test.describe("names and focus", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     const logo = page.locator(".cs-logo");
     await expect(logo.locator(".cs-narrow")).toBeVisible();
     expect(await logo.locator(".cs-narrow").innerText()).toBe("JT");
@@ -606,7 +606,7 @@ test.describe("names and focus", () => {
         return (getContext as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
       } as typeof getContext;
     });
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#scene")).toHaveAttribute("data-scene", "off");
@@ -617,7 +617,7 @@ test.describe("names and focus", () => {
   });
 
   test("arriving by a link moves focus to the title; a page load does not", async ({ page }) => {
-    await page.goto("/en/projects/services-publics");
+    await page.goto("/projects/services-publics");
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
     await page.getByRole("link", { name: /Next in orbit/ }).click();
     await expect(page.locator("h1")).toHaveText("Self-service kiosks");
@@ -630,9 +630,9 @@ test.describe("without the 3D scene (tier 2: reduced motion)", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("Back to orbit marks the project in the list, and a title opens its case study", async ({ page }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).click();
-    await expect(page).toHaveURL(/\/en#bornes-libre-service$/);
+    await expect(page).toHaveURL(/\/#bornes-libre-service$/);
     await expect(page.locator("#list")).toHaveClass(/\bon\b/);
     const current = page.locator('#project-list a[aria-current="true"]');
     await expect(current).toHaveCount(1);
@@ -641,12 +641,12 @@ test.describe("without the 3D scene (tier 2: reduced motion)", () => {
     // The marker is visible: warm, with a dot before the title.
     expect(await current.evaluate((a) => getComputedStyle(a, "::before").content)).toBe('""');
     await page.locator("#project-list a", { hasText: "Banking compliance" }).click();
-    await expect(page).toHaveURL(/\/en\/projects\/conformite-bancaire$/);
+    await expect(page).toHaveURL(/\/projects\/conformite-bancaire$/);
     await expect(page.locator("h1")).toHaveText("Banking compliance");
   });
 
   test("the marker clears once the visitor scrolls on to another project, and does not come back", async ({ page }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).click();
     const marked = page.locator('#project-list a[aria-current="true"]');
     await expect(marked).toHaveCount(1);
@@ -659,7 +659,7 @@ test.describe("without the 3D scene (tier 2: reduced motion)", () => {
   });
 
   test('from the keyboard, "Back to orbit" leaves focus on the marked project in the list', async ({ page, browserName }) => {
-    await page.goto("/en/projects/bornes-libre-service");
+    await page.goto("/projects/bornes-libre-service");
     await page.getByRole("link", { name: "Back to orbit" }).focus();
     await page.keyboard.press("Enter");
     const marked = page.locator('#project-list a[aria-current="true"]');
@@ -689,7 +689,7 @@ for (const lang of ["fr", "en"] as const) {
     test("there are thirteen", () => expect(own).toHaveLength(13));
 
     for (const [i, d] of own.entries()) {
-      const path = lang === "fr" ? `/projets/${d.slug}` : `/en/projects/${d.slug}`;
+      const path = lang === "fr" ? `/fr/projets/${d.slug}` : `/projects/${d.slug}`;
       test(`${path}: title, facts, figures, the three story blocks, architecture and key decision`, async ({ page }) => {
         const errors = consoleErrors(page);
         const res = await page.goto(path);
@@ -711,7 +711,7 @@ for (const lang of ["fr", "en"] as const) {
         await expect(page.locator(".cs-links li")).toHaveCount(d.links.length);
         await expect(page.getByRole("link", { name: LABELS[lang].back })).toBeVisible();
         const next = own[(i + 1) % own.length];
-        await expect(page.locator(".cs-next a")).toHaveAttribute("href", lang === "fr" ? `/projets/${next.slug}` : `/en/projects/${next.slug}`);
+        await expect(page.locator(".cs-next a")).toHaveAttribute("href", lang === "fr" ? `/fr/projets/${next.slug}` : `/projects/${next.slug}`);
         expect(errors).toEqual([]);
       });
     }

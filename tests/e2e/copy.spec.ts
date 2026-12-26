@@ -14,7 +14,7 @@ test("the Copy button writes the address to the clipboard and says so, from the 
       value: { writeText: async (t: string) => void ((window as Window & { __copied?: string }).__copied = t) },
     });
   });
-  await page.goto("/en");
+  await page.goto("/");
   const row = page.locator(".direct-email");
   await expect(row.getByRole("link", { name: site.owner.email })).toHaveAttribute("href", `mailto:${site.owner.email}`);
   const button = row.locator("button.tag");
@@ -35,7 +35,7 @@ test("without the clipboard API it falls back to a text selection copy", async (
       return true;
     };
   });
-  await page.goto("/en");
+  await page.goto("/");
   await page.locator(".direct-email").getByRole("button", { name: "Copy" }).click();
   await expect(page.locator(".direct-email").getByRole("status")).toHaveText("Email address copied");
   expect(await page.evaluate(() => (window as Window & { __copied?: string }).__copied)).toBe(site.owner.email);

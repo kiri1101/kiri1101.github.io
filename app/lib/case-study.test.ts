@@ -31,8 +31,8 @@ describe("caseStudyOf", () => {
 
   test("canonical and Open Graph URLs are absolute, from the site's origin", () => {
     const cs = caseStudyOf(projects, "services-publics", "en")!;
-    expect(cs.canonical).toBe(`${site.origin}/en/projects/services-publics`);
-    expect(caseStudyOf(projects, "services-publics", "fr")!.canonical).toBe(`${site.origin}/projets/services-publics`);
+    expect(cs.canonical).toBe(`${site.origin}/projects/services-publics`);
+    expect(caseStudyOf(projects, "services-publics", "fr")!.canonical).toBe(`${site.origin}/fr/projets/services-publics`);
     expect(cs.ogImage).toBe(`${site.origin}/projects/services-publics/og.jpg`);
   });
 
