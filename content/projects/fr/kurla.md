@@ -52,7 +52,7 @@ links:
 
 Un agent de code lit chaque caractère d'un fichier, y compris ceux qu'une personne ne voit jamais. Une instruction peut se cacher dans des caractères de largeur nulle, dans des caractères Unicode de balise, dans un commentaire HTML d'un README, dans du texte blanc sur fond blanc d'un SVG ou dans les métadonnées d'un PNG. L'agent la lit, le relecteur non.
 
-En examinant les outils existants, j'ai trouvé beaucoup de scanners d'Unicode caché, mais presque rien pour le texte caché dans les images et les fichiers SVG. Je voulais aussi un outil auquel je puisse confier des fichiers hostiles : un outil qui n'exécute, n'affiche et ne suit jamais ce qu'il trouve.
+La plupart des outils que j'ai trouvés cherchent l'Unicode caché. Je voulais un seul scanner qui lise aussi les dessins SVG et les métadonnées d'images, et auquel je puisse confier des fichiers hostiles : un outil qui n'exécute, n'affiche et ne suit jamais ce qu'il trouve.
 
 ## La solution
 
@@ -64,4 +64,4 @@ La chaîne d'approvisionnement reçoit le même soin. Chaque dépendance est fig
 
 ## Le résultat
 
-Kurla est public sous licence Apache-2.0, en préversion. Il compte 961 tests automatisés sur sa branche principale et produit ses rapports en texte, en JSON ou en SARIF. Son README dit clairement ce qui n'est pas encore fait : aucune version publiée, les PDF et le texte dessiné dans les images ne sont pas analysés, et ses taux de détection n'ont pas encore été mesurés. Une série de corrections de sécurité est en cours dans agent-sandbox, le kit présenté dans l'étude de cas précédente.
+Kurla est public sous licence Apache-2.0, en préversion. Il compte 961 tests automatisés sur sa branche principale et produit ses rapports en texte, en JSON ou en SARIF. Son README dit clairement ce qui n'est pas encore fait : aucune version publiée, les PDF et le texte dessiné dans les images ne sont pas analysés, et ses taux de détection n'ont pas encore été mesurés. Une série de corrections de sécurité, écrite dans agent-sandbox (le kit de l'étude de cas précédente), est en cours et n'est pas encore publiée.

@@ -48,6 +48,11 @@ Jordan Tukum's portfolio, built on Orbit. Live at https://jordan-tukum.pages.dev
   - Fix: `tabIndex={-1}` on the container, open or closed. Tests: `tests/e2e/list.spec.ts`, "on a short viewport, where it
     overflows", and `tests/e2e/choreography.spec.ts`, "keyboard only".
 
+- **B2, low, flaky test (recorded 2026-12-26, open):** in Firefox, "a list opened by hand closes once the page scrolls on
+  past the gallery" (`tests/e2e/choreography.spec.ts:453`) sometimes needs a retry in CI.
+  - Evidence: flaky in runs 42336896275 and 42366191241 (2026-11-07), 51921874716 and 51926513234 (2026-12-26). Each time
+    an `expect(received).toBe(expected)` failed first and the retry passed. The cause is not known yet.
+
 ## Optional, whenever the owner wants
 
 - Answer the remaining items in `content/OPEN-QUESTIONS.md`.

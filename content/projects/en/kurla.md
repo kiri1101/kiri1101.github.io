@@ -52,7 +52,7 @@ links:
 
 A coding agent reads every character of a file, including the ones a person never sees. An instruction can sit in zero-width characters, in Unicode tag characters, in an HTML comment inside a README, in white text on a white SVG or in the metadata of a PNG. The agent reads it and the reviewer doesn't.
 
-When I looked at the existing tools, hidden-Unicode scanners were common, but text hidden in images and SVG files was barely covered. I also wanted a tool I could trust to read hostile files: one that never runs, renders or follows what it finds.
+Most of the tools I found look for hidden Unicode. I wanted one scanner that also reads SVG drawings and image metadata, and that I could trust with hostile files: one that never runs, renders or follows what it finds.
 
 ## The fix
 
@@ -64,4 +64,4 @@ The supply chain gets the same care. Every dependency is pinned, vendored and at
 
 ## The result
 
-Kurla is public under the Apache-2.0 licence, as a pre-release. It has 961 automated tests on its main branch and writes its reports as plain text, JSON or SARIF. Its README says plainly what isn't done yet: there's no release, PDFs and text drawn inside images aren't scanned, and its detection rates haven't been measured. A round of security fixes is in progress inside agent-sandbox, the kit described in the previous case study.
+Kurla is public under the Apache-2.0 licence, as a pre-release. It has 961 automated tests on its main branch and writes its reports as plain text, JSON or SARIF. Its README says plainly what isn't done yet: there's no release, PDFs and text drawn inside images aren't scanned, and its detection rates haven't been measured. A round of security fixes, written inside agent-sandbox (the kit in the previous case study), is under way and not published yet.
