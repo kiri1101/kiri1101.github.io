@@ -571,7 +571,7 @@ async function checkCreditFrom(page: Page, from: number, to: number): Promise<nu
   for (let k = 0; from + k * 0.1 <= to + 1e-6; k++) {
     const P = from + k * 0.1;
     await scrollToP(page, P);
-    await page.waitForFunction((P) => Math.abs(window.__orbitP! - P) < 0.01, P, { timeout: 15_000 });
+    await page.waitForFunction((P) => Math.abs(window.__orbitP! - P) < 0.01, P, { timeout: 60_000 });
     await frames(page, 2); // the list's state for this P is rendered
     await page.waitForFunction(
       () => [...document.querySelectorAll("#list, .credit")].every((el) => el.getAnimations().length === 0),

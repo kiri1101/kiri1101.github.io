@@ -55,12 +55,17 @@ Jordan Tukum's portfolio, built on Orbit. Live at https://jordan-tukum.pages.dev
   - Effect: the test at `:453` then looked at the page while the list still covered it. It needed a retry in 9 of 16
     comparison runs, on every Node version, and failed twice in a row in PR #6's CI.
   - Fix: `\b` restored in both.
-- **B3, medium, flaky tests (recorded 2026-12-26, open):** CI's WebKit tests sometimes fail or need a retry, mostly
-  `tests/e2e/case-study.spec.ts:123`, `:287`, `:341` and `tests/e2e/choreography.spec.ts:651`.
-  - Evidence: run 51941219798, 16 full runs on one build. Runs affected, by server and test runner: Node 24 and 24, 1 of 4;
-    24 and 26, 0 of 4; 26 and 24, 3 of 4; 26 and 26, 2 of 4.
-  - Not caused by the test runner's Node version. A link with the test server on Node 26 is possible, not proven.
-  - Visitors: 26 deployed files were byte-identical between a Node 24 and a Node 26 build.
+- **B3, medium, flaky WebKit tests (recorded 2026-12-26, fix in PR #6, watch the next CI runs):** CI's WebKit draws the
+  page in software and is sometimes very slow. Several time limits measured that speed instead of the page's behaviour.
+  - `tests/e2e/choreography.spec.ts:574`: the traces of CI run 51944846272 show 1 to 2 s per frame between scroll
+    positions 2.8 and 3.0. Steps there took up to 14 s, or passed the 15 s limit. The limit is now 60 s.
+  - `tests/e2e/case-study.spec.ts:123` and other tests that follow a link: the router changes the URL, then waits for the
+    browser's picture of the old page before it swaps the content. CI still showed the old heading after 5 s.
+    Simulated on 2026-12-26: a 6 s picture gives the same failure with a 5 s limit and passes with 15 s; a page that
+    never changes still fails. `expect` now waits up to 15 s, and a test may take 60 s.
+  - The Node version is not needed to explain it: run 51941219798 had the problem with Node 24 alone too.
+- **B4, low, to check on a real iPhone (2026-12-26):** scrolling through the black hole and following "Next in orbit" in
+  Safari. The slow frames were only seen in the test browser, which has no graphics card.
 
 ## Optional, whenever the owner wants
 
