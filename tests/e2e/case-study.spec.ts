@@ -128,7 +128,9 @@ test.describe("case-study pages", () => {
       await expect(link, p.slug).toHaveAttribute("href", `/en/projects/${next.slug}`);
       await expect(link).toContainText(next.title);
     }
-    // And it navigates: from the last project to the first.
+  });
+
+  test('"Next in orbit" opens the first project from the last one', async ({ page }) => {
     await page.goto(`/en/projects/${projects.at(-1)!.slug}`);
     await page.getByRole("link", { name: /Next in orbit/ }).click();
     await expect(page).toHaveURL(new RegExp(`/en/projects/${projects[0].slug}$`));

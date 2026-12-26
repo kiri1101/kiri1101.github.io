@@ -61,8 +61,11 @@ const education = [
   },
   {
     year: "2021",
-    title: bi("B.Sc Informatique", "B.Sc in Computer Science"),
-    school: bi("DIT Douala — option Réseaux et Sécurité Informatique", "DIT Douala — Network and IT Security"),
+    title: bi("Bachelor of Engineering en Informatique", "Bachelor of Engineering in Computer Science"),
+    school: bi(
+      "DIT Douala, avec la HfTL Leipzig (Allemagne) — option Réseaux et Sécurité Informatique",
+      "DIT Douala, with HfTL Leipzig (Germany) — Networks and IT Security",
+    ),
     notes: [],
   },
   {
@@ -88,11 +91,10 @@ const skills = [
       same("Node.js · Express"), same("Socket.IO · RabbitMQ"), same("Python (Flask)"),
       bi("Android avec Quasar", "Android with Quasar"), same("Tauri · Electron"), same("Redis"),
       same("Tailwind CSS · PrimeVue"), same("Mobile Money · SMS · ERP"),
-      bi("Flutter (projets antérieurs)", "Flutter (earlier projects)"),
       bi("MongoDB (projets personnels)", "MongoDB (personal projects)"),
     ],
   },
-  { title: bi("Notions", "Familiar with"), items: [same("Kotlin"), same("Java"), same("Rust"), same("Angular"), same("NestJS")] },
+  { title: bi("Notions", "Familiar with"), items: [same("Java"), same("Rust"), same("NestJS")] },
 ] satisfies { title: Localized<string>; items: Localized<string>[] }[];
 
 const method = [
@@ -192,8 +194,8 @@ export const site = {
   hero: {
     headline: [bi("Développeur Full Stack", "Full Stack Developer"), bi("Web & Mobile", "Web & Mobile")],
     sub: bi(
-      "Développeur Full Stack. Basé à Douala, Cameroun.",
-      "Full Stack Developer. Based in Douala, Cameroon.",
+      "Développeur Full Stack. Basé à Douala, Cameroun, ouvert à une expatriation.",
+      "Full Stack Developer. Based in Douala, Cameroon, open to relocating abroad.",
     ),
     aside: {
       lead: bi(
@@ -238,6 +240,7 @@ export const site = {
     },
     facts: [
       { term: bi("Basé à", "Based in"), value: bi("Douala, Cameroun", "Douala, Cameroon") },
+      { term: bi("Disponibilité", "Availability"), value: bi("Ouvert à une expatriation", "Open to relocating abroad") },
       /** A function value is computed from the build year and the language (see `experienceYears`). */
       { term: bi("Expérience", "Experience"), value: experienceYears },
       {

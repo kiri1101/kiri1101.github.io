@@ -4,7 +4,7 @@ title: "Bornes en libre-service"
 year: 2023
 discipline: "Transport"
 category: "Transport · Bornes interactives"
-summary: "La billetterie CAMRAIL sur bornes interactives en gares de Douala et Yaoundé, puis une borne multiservices pour un transporteur interurbain : imprimante thermique, lecteur QR et scanner de pièces d’identité."
+summary: "La billetterie CAMRAIL sur bornes interactives en gares de Douala et Yaoundé, puis TTS, une borne multiservices pour un transporteur interurbain : imprimante thermique, lecteur QR et scanner de pièces d’identité."
 role: "Lead développeur"
 timeline: "2023 — aujourd’hui"
 team: "CAMRAIL et un transporteur interurbain · réalisé chez ADWA SARL"
@@ -54,10 +54,10 @@ Acheter un billet de train ou de bus suppose souvent de faire la queue au guiche
 
 Billetterie CAMRAIL : application web de vente de billets déployée sur des bornes interactives dans les gares de Douala et Yaoundé.
 
-Borne multiservices : seul développeur du client borne (Tauri 2 + Nuxt 4) et de l’API façade (Nuxt / Nitro) qui le relie à l’ERP du transporteur.
+TTS, la borne multiservices : seul développeur du client borne (Tauri 2 + Nuxt 4) et de l’API façade (Nuxt / Nitro) qui le relie à l’ERP du transporteur.
 
 Pilotage des périphériques : imprimante thermique, lecteur de QR codes, scanner de passeports et de pièces d’identité.
 
 ## Le résultat
 
-Billetterie CAMRAIL en service sur bornes en gares de Douala et Yaoundé ; borne multiservices en préparation pour un pilote de deux bornes sur l’axe Douala–Yaoundé.
+Billetterie CAMRAIL en service sur bornes en gares de Douala et Yaoundé ; TTS, la borne multiservices, est en production.

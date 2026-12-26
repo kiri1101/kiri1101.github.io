@@ -48,10 +48,24 @@ Jordan Tukum's portfolio, built on Orbit. Live at https://jordan-tukum.pages.dev
   - Fix: `tabIndex={-1}` on the container, open or closed. Tests: `tests/e2e/list.spec.ts`, "on a short viewport, where it
     overflows", and `tests/e2e/choreography.spec.ts`, "keyboard only".
 
-- **B2, low, flaky test (recorded 2026-12-26, open):** in Firefox, "a list opened by hand closes once the page scrolls on
-  past the gallery" (`tests/e2e/choreography.spec.ts:453`) sometimes needs a retry in CI.
-  - Evidence: flaky in runs 42336896275 and 42366191241 (2026-11-07), 51921874716 and 51926513234 (2026-12-26). Each time
-    an `expect(received).toBe(expected)` failed first and the retry passed. The cause is not known yet.
+- **B2, medium, broken test checks (found 2026-12-26, fixed in PR #6):** two checks that the project list has closed could
+  never fail (`tests/e2e/choreography.spec.ts:427` and `:465`).
+  - Cause: the pattern held two literal backspace characters (U+0008) in place of `\b`, so it matched no class name and
+    `not.toHaveClass` passed at once, with the list still open.
+  - Effect: the test at `:453` then looked at the page while the list still covered it. It needed a retry in 9 of 16
+    comparison runs, on every Node version, and failed twice in a row in PR #6's CI.
+  - Fix: `\b` restored in both.
+- **B3, medium, flaky WebKit tests (recorded 2026-12-26, fix in PR #6, watch the next CI runs):** CI's WebKit draws the
+  page in software and is sometimes very slow. Several time limits measured that speed instead of the page's behaviour.
+  - `tests/e2e/choreography.spec.ts:574`: the traces of CI run 51944846272 show 1 to 2 s per frame between scroll
+    positions 2.8 and 3.0. Steps there took up to 14 s, or passed the 15 s limit. The limit is now 60 s.
+  - `tests/e2e/case-study.spec.ts:123` and other tests that follow a link: the router changes the URL, then waits for the
+    browser's picture of the old page before it swaps the content. CI still showed the old heading after 5 s.
+    Simulated on 2026-12-26: a 6 s picture gives the same failure with a 5 s limit and passes with 15 s; a page that
+    never changes still fails. `expect` now waits up to 15 s, and a test may take 60 s.
+  - The Node version is not needed to explain it: run 51941219798 had the problem with Node 24 alone too.
+- **B4, low, to check on a real iPhone (2026-12-26):** scrolling through the black hole and following "Next in orbit" in
+  Safari. The slow frames were only seen in the test browser, which has no graphics card.
 
 ## Optional, whenever the owner wants
 
