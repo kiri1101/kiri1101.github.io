@@ -48,17 +48,19 @@ Jordan Tukum's portfolio, built on Orbit. Live at https://jordan-tukum.pages.dev
   - Fix: `tabIndex={-1}` on the container, open or closed. Tests: `tests/e2e/list.spec.ts`, "on a short viewport, where it
     overflows", and `tests/e2e/choreography.spec.ts`, "keyboard only".
 
-- **B2, low, flaky test (recorded 2026-12-26, open):** in Firefox, "a list opened by hand closes once the page scrolls on
-  past the gallery" (`tests/e2e/choreography.spec.ts:453`) sometimes needs a retry in CI.
-  - Evidence: flaky in runs 42336896275 and 42366191241 (2026-11-07), 51921874716 and 51926513234 (2026-12-26). Each time
-    an `expect(received).toBe(expected)` failed first and the retry passed. The cause is not known yet.
-
-- **B3, medium, flaky tests (recorded 2026-12-26, open):** on Node 26, CI's WebKit tests fail or need a retry, mostly a
-  different test each time (`tests/e2e/case-study.spec.ts:123`, `:287`, `:341`, and the credit tests in
-  `tests/e2e/choreography.spec.ts:629`, `:644`, `:651`).
-  - Evidence: 3 of 3 Node 26 runs (51922557514 attempts 1 and 2, 51935903995), and none of the Node 24 runs compared.
+- **B2, medium, broken test checks (found 2026-12-26, fixed in PR #6):** two checks that the project list has closed could
+  never fail (`tests/e2e/choreography.spec.ts:427` and `:465`).
+  - Cause: the pattern held two literal backspace characters (U+0008) in place of `\b`, so it matched no class name and
+    `not.toHaveClass` passed at once, with the list still open.
+  - Effect: the test at `:453` then looked at the page while the list still covered it. It needed a retry in 9 of 16
+    comparison runs, on every Node version, and failed twice in a row in PR #6's CI.
+  - Fix: `\b` restored in both.
+- **B3, medium, flaky tests (recorded 2026-12-26, open):** CI's WebKit tests sometimes fail or need a retry, mostly
+  `tests/e2e/case-study.spec.ts:123`, `:287`, `:341` and `tests/e2e/choreography.spec.ts:651`.
+  - Evidence: run 51941219798, 16 full runs on one build. Runs affected, by server and test runner: Node 24 and 24, 1 of 4;
+    24 and 26, 0 of 4; 26 and 24, 3 of 4; 26 and 26, 2 of 4.
+  - Not caused by the test runner's Node version. A link with the test server on Node 26 is possible, not proven.
   - Visitors: 26 deployed files were byte-identical between a Node 24 and a Node 26 build.
-  - Suspect, not confirmed: the test server, `scripts/serve-compressed.mjs`, which runs on Node in CI.
 
 ## Optional, whenever the owner wants
 

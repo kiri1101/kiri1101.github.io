@@ -424,7 +424,7 @@ test("past the gallery its controls are gone and about and contact are on top", 
   await scrollToP(page, scrollForProject(COUNT - 1));
   await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, { timeout: 15_000 });
   await scrollToP(page, trackLength(COUNT) + 0.2);
-  await expect(page.locator("#list")).not.toHaveClass(/on/);
+  await expect(page.locator("#list")).not.toHaveClass(/\bon\b/);
   await expect(page.locator("#hud")).toHaveCSS("visibility", "hidden", { timeout: 15_000 });
   await expect(page.locator("#toggle")).toHaveCSS("visibility", "hidden");
   await page.locator("#about-statement").scrollIntoViewIfNeeded();
@@ -462,7 +462,7 @@ test("a list opened by hand closes once the page scrolls on past the gallery", a
 
   const unit = await unitOf(page);
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), (trackLength(COUNT) + 0.2) * unit);
-  await expect(page.locator("#list")).not.toHaveClass(/on/, settle);
+  await expect(page.locator("#list")).not.toHaveClass(/\bon\b/, settle);
   await page.locator("#about-statement").scrollIntoViewIfNeeded();
   expect(await topmostAtCentre(page, "#about-statement")).toBe(true);
 
