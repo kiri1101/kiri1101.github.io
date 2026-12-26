@@ -5,13 +5,13 @@ const origin = "https://x.example";
 
 describe("languageMeta", () => {
   const tags = languageMeta(origin, "en", projectPages("a-b"));
-  test("canonical is the page's own language, with an alternate per language and x-default on French", () => {
-    expect(tags).toContainEqual({ tagName: "link", rel: "canonical", href: "https://x.example/en/projects/a-b" });
+  test("canonical is the page's own language, with an alternate per language and x-default on English", () => {
+    expect(tags).toContainEqual({ tagName: "link", rel: "canonical", href: "https://x.example/projects/a-b" });
     const alt = tags.filter((t) => t.rel === "alternate").map((t) => [t.hrefLang, t.href]);
     expect(alt).toEqual([
-      ["fr", "https://x.example/projets/a-b"],
-      ["en", "https://x.example/en/projects/a-b"],
-      ["x-default", "https://x.example/projets/a-b"],
+      ["fr", "https://x.example/fr/projets/a-b"],
+      ["en", "https://x.example/projects/a-b"],
+      ["x-default", "https://x.example/projects/a-b"],
     ]);
   });
   test("og:locale names the page's language and the other one", () => {
@@ -24,7 +24,7 @@ describe("languageMeta", () => {
 describe("sitemap and robots", () => {
   const xml = buildSitemap(origin, ["a", "b"]);
   test("lists both languages of the home page and of every project", () => {
-    for (const loc of ["/", "/en", "/projets/a", "/en/projects/a", "/projets/b", "/en/projects/b"]) {
+    for (const loc of ["/", "/fr", "/fr/projets/a", "/projects/a", "/fr/projets/b", "/projects/b"]) {
       expect(xml).toContain(`<loc>${origin}${loc}</loc>`);
     }
     expect(xml.match(/<url>/g)).toHaveLength(6);

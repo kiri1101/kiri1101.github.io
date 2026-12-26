@@ -25,9 +25,9 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the project list is an ordinary section, every title a link, and the scroll track is collapsed", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/");
     await expect(page.locator("#list")).toBeVisible();
-    const links = page.locator('#project-list a[href^="/en/projects/"]');
+    const links = page.locator('#project-list a[href^="/projects/"]');
     await expect(links).toHaveCount(COUNT);
     await expect(links.first()).toBeVisible();
     await expect(links.last()).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("without JavaScript", () => {
   });
 
   test("the form is left out and the direct email link stands; its markup can never put fields in a URL", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/");
     const form = page.locator("form.cf");
     await expect(form).toHaveAttribute("method", "post");
     await expect(form).toHaveAttribute("action", "/api/contact");

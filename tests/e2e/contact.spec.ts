@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 test("Turnstile is not requested until the form is near, then loads once", async ({ page }) => {
   const seen: string[] = [];
   page.on("request", (r) => r.url().includes("challenges.cloudflare.com") && seen.push(r.url()));
-  await page.goto("/en");
+  await page.goto("/");
   await page.waitForLoadState("load");
   await page.waitForTimeout(1500);
   expect(seen).toHaveLength(0);
@@ -30,7 +30,7 @@ test("Turnstile is not requested until the form is near, then loads once", async
 test("empty and invalid fields show inline errors and send nothing", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/contact", (r) => (calls++, r.fulfill({ status: 200, json: { ok: true } })));
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   const send = page.getByRole("button", { name: /send message/i });
   await send.click();
   await expect(page.getByText("Tell me your name.")).toBeVisible();
@@ -49,7 +49,7 @@ test("a good message shows sending, posts the Turnstile token, then the success 
     await new Promise((res) => setTimeout(res, 400));
     await r.fulfill({ status: 200, json: { ok: true } });
   });
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   await fill(page);
   const send = page.getByRole("button", { name: /send/i });
   await send.click();
@@ -60,7 +60,7 @@ test("a good message shows sending, posts the Turnstile token, then the success 
 
 test("on phones the Send button spans the full form width", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only");
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   const form = await page.locator("form.cf").boundingBox();
   const btn = await page.getByRole("button", { name: /send message/i }).boundingBox();
   expect(form && btn && Math.abs(form.width - 2 * 22 - 2 - btn.width) <= 2).toBe(true);
@@ -69,7 +69,7 @@ test("on phones the Send button spans the full form width", async ({ page, isMob
 for (const status of [403, 502, 500]) {
   test(`a ${status} answer shows the friendly failure with the direct email link`, async ({ page }) => {
     await page.route("**/api/contact", (r) => r.fulfill({ status, json: { ok: false, error: "x" } }));
-    await page.goto("/en#contact");
+    await page.goto("/#contact");
     await fill(page);
     await page.getByRole("button", { name: /send message/i }).click();
     const alert = page.getByRole("alert");
@@ -81,7 +81,7 @@ for (const status of [403, 502, 500]) {
 
 test("server-side field errors (400) show inline", async ({ page }) => {
   await page.route("**/api/contact", (r) => r.fulfill({ status: 400, json: { ok: false, errors: { email: "email_invalid" } } }));
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   await fill(page);
   await page.getByRole("button", { name: /send message/i }).click();
   await expect(page.getByText("Enter a full email address, like name@company.com")).toBeVisible();
@@ -90,7 +90,7 @@ test("server-side field errors (400) show inline", async ({ page }) => {
 test("a blocked Turnstile script shows the friendly failure instead of a dead end", async ({ page }) => {
   await page.unroute("https://challenges.cloudflare.com/**");
   await page.route("https://challenges.cloudflare.com/**", (r) => r.abort());
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   await page.locator("#contact").scrollIntoViewIfNeeded();
   const alert = page.getByRole("alert");
   await expect(alert).toContainText("That didn't go through.");
@@ -106,7 +106,7 @@ test("a retry that passes after a widget error clears the failure alert", async 
     body = r.request().postDataJSON();
     await r.fulfill({ status: 200, json: { ok: true } });
   });
-  await page.goto("/en#contact");
+  await page.goto("/#contact");
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByRole("alert")).toBeHidden();

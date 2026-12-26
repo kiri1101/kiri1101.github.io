@@ -7,14 +7,14 @@ test.beforeEach(({ page }) => sceneOff(page));
 test.afterEach(expectSceneOff);
 
 test("every project is a real link with a heading", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator('#project-list a[href^="/en/projects/"]')).toHaveCount(13);
+  await page.goto("/");
+  await expect(page.locator('#project-list a[href^="/projects/"]')).toHaveCount(13);
   await expect(page.getByText("Thirteen projects, 2023 – 2026")).toBeAttached();
 });
 
 test("the French home counts its projects and states the real profile", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('#project-list a[href^="/projets/"]')).toHaveCount(13);
+  await page.goto("/fr");
+  await expect(page.locator('#project-list a[href^="/fr/projets/"]')).toHaveCount(13);
   await expect(page.getByText("Treize projets, 2023 – 2026")).toBeAttached();
   await expect(page.locator("h1")).toHaveText(/Développeur Full Stack/);
   await expect(page.locator(".facts")).toContainText("Douala, Cameroun");
@@ -26,25 +26,25 @@ test("the French home counts its projects and states the real profile", async ({
 });
 
 test("the English home links the English CV", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await expect(page.locator(".cv-link")).toHaveAttribute("href", "/cv/CV_Jordan_TUKUM_FOLEM_EN.pdf");
   await expect(page.locator(".facts")).toContainText(`${new Date().getFullYear() - 2020} years`);
 });
 
 test("no serious axe violations", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   const { violations } = await new AxeBuilder({ page }).analyze();
   const blocking = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 });
 
 test("credit is present", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   await expect(page.getByText("Webb's First Deep Field · NASA, ESA, CSA, STScI").first()).toBeAttached();
 });
 
 test("exposes the layer ids later tasks rely on", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/");
   for (const id of [
     "studio", "space", "glow", "floor", "horizon", "hero", "orb-poster", "transit", "hud",
     "toggle", "list", "project-list", "outro", "about", "contact", "contact-form-slot", "scene", "track", "space-credit",
@@ -57,7 +57,7 @@ test("exposes the layer ids later tasks rely on", async ({ page }) => {
 test("self-hosted fonts only; no Google Fonts", async ({ page, baseURL }) => {
   const hosts = new Set<string>();
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
-  await page.goto("/en", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "networkidle" });
   expect([...hosts]).toEqual([new URL(baseURL!).host]);
 });
 
@@ -65,7 +65,7 @@ test.describe("fonts and caching", () => {
   const YEAR = "public, max-age=31536000, immutable";
   const REVALIDATE = "public, max-age=0, must-revalidate";
 
-  for (const path of ["/", "/en/projects/services-publics"]) {
+  for (const path of ["/fr", "/projects/services-publics"]) {
     test(`${path}: one font preload, of the fingerprinted file its stylesheet uses, cached for a year`, async ({ request }) => {
       const html = await (await request.get(path)).text();
       const preloads = (html.match(/<link[^>]*rel="preload"[^>]*>/g) ?? []).filter((l) => l.includes('as="font"'));
@@ -107,7 +107,7 @@ test("the first screen loads first: scripts preload at low priority, space and t
   expect(preloads.length).toBeGreaterThan(0);
   for (const link of preloads) expect(link).toContain('fetchpriority="low"');
 
-  await page.goto("/en");
+  await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-late", "");
   const timing = () =>
     page.evaluate(() => ({
@@ -131,9 +131,9 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the page is prerendered into the static HTML", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/");
     await expect(page.locator("h1")).toHaveText(/Full Stack Developer/);
-    await expect(page.locator('#project-list a[href^="/en/projects/"]')).toHaveCount(13);
+    await expect(page.locator('#project-list a[href^="/projects/"]')).toHaveCount(13);
   });
 
   test("nothing waits for a first paint that no script observes: space and the serif face load with the page", async ({
@@ -141,13 +141,13 @@ test.describe("without JavaScript", () => {
   }) => {
     const urls: string[] = [];
     page.on("request", (r) => urls.push(r.url()));
-    await page.goto("/en", { waitUntil: "load" });
+    await page.goto("/", { waitUntil: "load" });
     await expect.poll(() => [SPACE_IMAGE, SERIF_FACE].every((re) => urls.some((u) => re.test(u)))).toBe(true);
     await expect(page.locator("html")).not.toHaveAttribute("data-defer");
   });
 });
 
-for (const [lang, path] of [["fr", "/"], ["en", "/en"]] as const) {
+for (const [lang, path] of [["fr", "/fr"], ["en", "/"]] as const) {
   for (const width of [360, 390]) {
     test(`[${lang}] the header stays on one line at ${width}px: JT on phones, the full name in the accessible name`, async ({
       page,
@@ -169,7 +169,7 @@ for (const [lang, path] of [["fr", "/"], ["en", "/en"]] as const) {
 
 test("the header shows the full name on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/en");
+  await page.goto("/");
   await expect(page.locator(".site-header .logo .logo-narrow")).toBeHidden();
   await expect(page.locator(".site-header .logo")).toHaveAccessibleName("Jordan Tukum Folem");
 });

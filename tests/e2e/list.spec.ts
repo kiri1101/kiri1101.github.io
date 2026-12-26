@@ -14,7 +14,7 @@ async function scrollToP(page: Page, P: number) {
 }
 
 async function openList(page: Page) {
-  await page.goto("/en");
+  await page.goto("/");
   await scrollToP(page, scrollForProject(0));
   await expect(page.locator("#toggle")).toHaveClass(/\bon\b/, settle);
   await page.locator('#toggle [data-view="list"]').click();
@@ -60,7 +60,7 @@ for (const size of [
 // I3: closed, the list is hidden by clipping, so assistive technology still finds every project link.
 test.describe("the closed list", () => {
   test("its links are in the accessibility tree, are not tab stops, and open the case study", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/");
     const list = page.locator("#list");
     await expect(list).not.toHaveClass(/\bon\b/);
     await expect(list.getByRole("link")).toHaveCount(13);
@@ -77,13 +77,13 @@ test.describe("the closed list", () => {
     // A reading-cursor activation (focus, then Enter) follows the href.
     await list.getByRole("link").nth(1).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/en\/projects\/[a-z0-9-]+$/);
-    await page.goto("/en"); // the scene check in afterEach reads the home page
+    await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
+    await page.goto("/"); // the scene check in afterEach reads the home page
   });
 
   test("on a short viewport, where it overflows, it is still not a tab stop", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 640 });
-    await page.goto("/en");
+    await page.goto("/");
     const list = page.locator("#list");
     await expect(list).not.toHaveClass(/\bon\b/);
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
@@ -101,7 +101,7 @@ test.describe("the closed list", () => {
     await openList(page);
     await expect(page.locator("#project-list a").first()).not.toHaveAttribute("tabindex", /.*/);
     await page.locator("#project-list a").nth(2).click();
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("#list")).not.toHaveClass(/\bon\b/);
   });
 });

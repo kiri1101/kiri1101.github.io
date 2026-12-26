@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 const asset = readdirSync("build/client/assets").find((f) => f.endsWith(".js"))!;
 
 test.describe("hosting", () => {
-  for (const [page, lang] of [["/projets/services-publics", "fr"], ["/en/projects/services-publics", "en"], ["/en", "en"]] as const) {
+  for (const [page, lang] of [["/fr/projets/services-publics", "fr"], ["/projects/services-publics", "en"], ["/fr", "fr"]] as const) {
     test(`${page} answers at its slashless path with a 200 and no redirect; the slash and .html forms redirect to it (I1)`, async ({ request }) => {
       const ok = await request.get(page, { maxRedirects: 0 });
       expect(ok.status()).toBe(200);
@@ -23,14 +23,14 @@ test.describe("hosting", () => {
   }
 
   test("an unknown path gets its language's 404 page with a 404 status: the nearest 404.html", async ({ request }) => {
-    for (const path of ["/no-such-page", "/projets/no-such-project", "/projets/services-publics/nope", "/work/services-publics"]) {
+    for (const path of ["/fr/nope", "/fr/projets/no-such-project", "/fr/projets/services-publics/nope"]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(404);
       const html = await res.text();
       expect(html, path).toContain("Page introuvable");
       expect(html, path).toContain('<html lang="fr"');
     }
-    for (const path of ["/en/nope", "/en/projects/no-such-project", "/en/projects/services-publics/nope"]) {
+    for (const path of ["/no-such-page", "/work/services-publics", "/projects/no-such-project", "/projects/services-publics/nope"]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(404);
       const html = await res.text();
@@ -39,7 +39,7 @@ test.describe("hosting", () => {
     }
   });
 
-  for (const path of ["/", "/en", "/projets/services-publics", "/en/projects/services-publics", "/no-such-page", "/en/nope"]) {
+  for (const path of ["/", "/fr", "/fr/projets/services-publics", "/projects/services-publics", "/no-such-page", "/fr/nope"]) {
     test(`security headers on ${path} (I4)`, async ({ request }) => {
       const h = (await request.get(path, { maxRedirects: 0 })).headers();
       expect(h["x-content-type-options"]).toBe("nosniff");
@@ -56,7 +56,31 @@ test.describe("hosting", () => {
     expect(h["x-content-type-options"]).toBe("nosniff");
   });
 
-  test("_headers is not served", async ({ request }) => {
-    expect((await request.get("/_headers", { maxRedirects: 0 })).status()).toBe(404);
+  for (const [from, to] of [
+    ["/en", "/"],
+    ["/en/", "/"],
+    ["/en/projects/services-publics", "/projects/services-publics"],
+    ["/en/projects/services-publics/", "/projects/services-publics"],
+    ["/projets/services-publics", "/fr/projets/services-publics"],
+    ["/projets/services-publics/", "/fr/projets/services-publics"],
+  ]) {
+    test(`the old address ${from} moves for good to ${to}, which answers 200`, async ({ request }) => {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status()).toBe(301);
+      expect(new URL(res.headers().location, "http://x").pathname).toBe(to);
+      expect((await request.get(to, { maxRedirects: 0 })).status()).toBe(200);
+    });
+  }
+
+  test("an old link that names a project keeps it: /en#slug opens the galaxy on it", async ({ page }) => {
+    await page.goto("/en#conformite-bancaire");
+    await expect(page).toHaveURL(/\/#conformite-bancaire$/);
+    await expect(page.locator("#title")).toHaveText("Banking compliance");
+  });
+
+  test("the host's own files are not served", async ({ request }) => {
+    for (const file of ["/_headers", "/_redirects"]) {
+      expect((await request.get(file, { maxRedirects: 0 })).status(), file).toBe(404);
+    }
   });
 });

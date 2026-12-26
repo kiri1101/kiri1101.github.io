@@ -10,7 +10,7 @@ The whole write-up is mine, from the Orbit spec and the measured results in the 
 - Role: "Design & development" (the same wording as your other self-run projects).
 - Period: "2026" only. Do you want a month range?
 - Problem paragraph: the 29 to 57 mobile Lighthouse scores come from the spec’s study of other portfolios (not named). Keep or drop? (The earlier claim about competitors keeping content only in the canvas had no source and was removed.)
-- Figures: Lighthouse mobile 98 to 100; 3D scene about 50 fps on an Intel HD 4600 (2013 laptop); CLS 0. Source: `D:Freelance.superpowerssdd6-10-23-orbit-portfolioinal-verify-report.md` (home measured 98, case study 100, worker scene 44.5 to 53.2 fps). “98–100” and “≈ 50 fps” are rounded from that. The result paragraph adds TBT under 150 ms. All are from the backlog’s measurements on your own machine, not on a public tool.
+- Figures: Lighthouse mobile 98 to 100; 3D scene about 50 fps on an Intel HD 4600 (2013 laptop); CLS 0. Source: the final check report of the Orbit build (home measured 98, case study 100, worker scene 44.5 to 53.2 fps). “98–100” and “≈ 50 fps” are rounded from that. The result paragraph adds TBT under 150 ms. All are from the backlog’s measurements on your own machine, not on a public tool.
 - Last sentence: "My own pages are built on this template" (true of this site).
 - No link: the template’s repository is private. Do you want a link to a live demo or to the repository?
 - Architecture and key decision: taken from the spec (prerendered static HTML, 3D loaded after interactivity and rendered in a Web Worker, Markdown content, Cloudflare hosting).

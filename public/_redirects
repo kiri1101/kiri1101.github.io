@@ -1,0 +1,6 @@
+/en / 301
+/en/ / 301
+/en/projects/:slug /projects/:slug 301
+/en/projects/:slug/ /projects/:slug 301
+/projets/:slug /fr/projets/:slug 301
+/projets/:slug/ /fr/projets/:slug 301
