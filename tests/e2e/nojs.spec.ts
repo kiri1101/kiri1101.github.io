@@ -1,6 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { site } from "../../app/site.config";
 import { COUNT } from "./projects";
+
+const longestEmptyStretch = (page: Page) =>
+  page.evaluate(() => {
+    const text = [...document.querySelectorAll("body *")]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()))
+      .filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 1 && r.height > 1)
+      .sort((a, b) => a.top - b.top);
+    if (text.length === 0) throw new Error("no visible text on the page");
+    let end = -scrollY;
+    let longest = 0;
+    for (const r of text) {
+      longest = Math.max(longest, r.top - end);
+      end = Math.max(end, r.bottom);
+    }
+    return Math.max(longest, document.documentElement.scrollHeight - scrollY - end) / innerHeight;
+  });
 
 // M5: the page as a visitor without JavaScript (or a crawler that does not run it) gets it.
 test.describe("without JavaScript", () => {
@@ -13,10 +31,9 @@ test.describe("without JavaScript", () => {
     await expect(links).toHaveCount(COUNT);
     await expect(links.first()).toBeVisible();
     await expect(links.last()).toBeVisible();
-    // Not a dozen empty screens: the track has no height and the whole page is a few screens long.
+    // Not a dozen empty screens: the track has no height and text is never a whole screen away.
     await expect(page.locator("#track")).toHaveCSS("display", "none");
-    const { total, screen } = await page.evaluate(() => ({ total: document.documentElement.scrollHeight, screen: innerHeight }));
-    expect(total).toBeLessThan(screen * 8);
+    expect(await longestEmptyStretch(page)).toBeLessThan(1);
   });
 
   test("the form is left out and the direct email link stands; its markup can never put fields in a URL", async ({ page }) => {
